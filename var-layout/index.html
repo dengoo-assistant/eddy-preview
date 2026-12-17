@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eddy — layout variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0B0B0C;--paper:#F4F3EF;--lime:#C9FF3D}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:var(--paper);font-family:"Bricolage Grotesque",system-ui,sans-serif;padding:64px 48px 96px}
+  header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(244,243,239,.16);padding-bottom:20px;margin-bottom:48px}
+  h1{font-size:clamp(32px,4vw,56px);margin:0;font-weight:700;letter-spacing:-.02em}
+  .mono{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,243,239,.55)}
+  ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+  li{border-top:1px solid rgba(244,243,239,.16)}
+  a{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:22px 0;text-decoration:none;color:inherit;align-items:baseline}
+  a:hover .n{color:var(--lime)}
+  .n{font-family:"JetBrains Mono",monospace;font-size:11px;color:rgba(244,243,239,.45);letter-spacing:.1em}
+  .t{font-size:19px;font-weight:600;letter-spacing:-.01em}
+  .d{display:block;font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.6;color:rgba(244,243,239,.55);margin-top:6px;text-transform:none;letter-spacing:0}
+  @media(max-width:820px){ul{grid-template-columns:1fr}body{padding:40px 24px 64px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>eddy — layout variants</h1>
+  <span class="mono">8 variants / 1440 base / content &amp; type locked</span>
+</header>
+<ul>
+  <li><a href="v01/"><span class="n">v01</span><span class="t">Very large typography<span class="d">headings take the screen, narrow measure</span></span></a></li>
+  <li><a href="v02/"><span class="n">v02</span><span class="t">Asymmetric grid<span class="d">uneven columns, elements off-grid</span></span></a></li>
+  <li><a href="v03/"><span class="n">v03</span><span class="t">High density<span class="d">tighter spacing, technical magazine</span></span></a></li>
+  <li><a href="v04/"><span class="n">v04</span><span class="t">Lots of whitespace<span class="d">one element per section, huge gaps</span></span></a></li>
+  <li><a href="v05/"><span class="n">v05</span><span class="t">Editorial columns<span class="d">two-column body, works between</span></span></a></li>
+  <li><a href="v06/"><span class="n">v06</span><span class="t">Different hero<span class="d">name left, vortex right, not centred</span></span></a></li>
+  <li><a href="v07/"><span class="n">v07</span><span class="t">Full mono system<span class="d">all mono and small, name the only large thing</span></span></a></li>
+  <li><a href="v08/"><span class="n">v08</span><span class="t">Horizontal layout<span class="d">sections travel sideways on vertical scroll</span></span></a></li>
+</ul>
+</body>
+</html>
