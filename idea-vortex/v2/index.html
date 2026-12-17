@@ -1950,6 +1950,7 @@ html.vcur-still #vcur i{animation:none}
   function tick(now){
     requestAnimationFrame(tick);
     var dt=Math.min(0.05,(now-last)/1000); last=now;
+    if(window.__vcur===false){ leaveWindow(); return; }
     var on=live();
     wrap.classList.toggle('on',on);
     document.documentElement.classList.toggle('vcur-on',on);
