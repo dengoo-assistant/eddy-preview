@@ -1403,8 +1403,12 @@ window.pwBuild=function(){
 var FREEZE=false;
 window.__vxFreeze=function(v){ FREEZE=(v!==false); };
 window.__halt=function(){ cancelAnimationFrame(raf); };
+var PAUSED=false;
+window.__vxPause=function(v){ var nv=!!v; if(nv===PAUSED) return; PAUSED=nv; if(!PAUSED) lastT=performance.now(); };
+window.__vxPaused=function(){ return PAUSED; };
 function frame(now){
   raf=requestAnimationFrame(frame);
+  if(PAUSED){ lastT=now; return; }
   var raw=(now-lastT)/1000; if(raw>0.3)raw=0.3;
   var dt=Math.min(0.05,raw); lastT=now;
   if(document.hidden) return;
@@ -2123,6 +2127,11 @@ html.hw-charge #scene canvas{filter:saturate(1.32) brightness(1.06) contrast(1.0
   var cv=document.createElement('canvas'), g=null, dots=null, W=0, H=0, built=false;
   var heroSec=document.querySelector('#top')||document.querySelector('.hero');
   var wmEl=document.getElementById('wm');
+  /* the vortex engine costs nothing while the hero is off screen: section 08
+     draws its own opaque canvas on top of it. */
+  if(window.__vxPause && heroSec && 'IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ window.__vxPause(!es[0].isIntersecting); },{threshold:0.01}).observe(heroSec);
+  }
   window.__boost=0; window.__HW=HW;
   function build(){
     if(built) return true;
