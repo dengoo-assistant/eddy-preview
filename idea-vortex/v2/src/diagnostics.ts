@@ -6,6 +6,8 @@ interface LegacyDiagnostics {
   __MD: number[];
   __VP: Float32Array | number[];
   __cam: CameraPose;
+  __boost: number;
+  __hw: { state: string; p: number; src: string; boost: number; dots: number };
   __cpu: number;
   __fps: number;
   __grab: (steps?: number) => number;

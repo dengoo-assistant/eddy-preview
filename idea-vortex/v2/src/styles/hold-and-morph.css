@@ -1,0 +1,6 @@
+/* hero-hold-and-name: all of it lives here, nothing else in the engine changes */
+#top{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+#wm{transition:opacity .26s linear}
+#scene canvas{transition:filter .18s linear,transform .18s linear}
+html.hw-charge #scene canvas{filter:saturate(1.30) brightness(1.16) contrast(1.04);transform:scale(1.03)}
+html.hw-word #scene canvas{filter:brightness(0.40) saturate(0.70)}

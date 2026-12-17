@@ -1,3 +1,4 @@
+import { getHoldBoost } from '../hero/hold-and-morph.js';
 import type { createHero } from '../hero.js';
 import type { RenderCamera, SectionPose } from './types.js';
 
@@ -98,7 +99,7 @@ export function createVortexScene({ sceneEl, isM, FF, reduce, STATS, hero, onScr
     kick*=Math.exp(-dt*2.3);
     pulse*=Math.exp(-dt*2.0);
     if(pulse>0.001) pulseY+=dt*11.0;
-    var enT=cur.en+kick*0.75+pulse*0.55;
+    var enT=cur.en+kick*0.75+pulse*0.55+getHoldBoost();
     energy+=(enT-energy)*Math.min(1,dt*(enT>energy?4.2:1.7));
 
     /* section easing */
