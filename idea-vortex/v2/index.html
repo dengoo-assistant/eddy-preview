@@ -592,7 +592,7 @@ Promise.race([
    the vortex
    ================================================================ */
 var YMIN=-6.2, YMAX=9.6, RMIN=0.58, RMAX=5.2;
-var NP = isM? 1000 : 5600;
+var NP = isM? 1000 : 11200;
 var LUTN=96, LUT=new Float32Array(LUTN+1);
 for(var li=0;li<=LUTN;li++){ LUT[li]=RMIN+(RMAX-RMIN)*Math.pow(li/LUTN,2.9); }
 function r0At(y){
@@ -971,14 +971,14 @@ function VXfactory(){
       var arm=sp*0.5+0.5;
       var a=1.45*AB*af*(0.20+0.16*spd[i])*(0.45+0.85*th2)*ef*tf*rf*(0.14+1.45*arm*arm*arm)*(0.80+0.40*(r0/RMAX));
       if(wProg>0.35){
-        var aW=6.5*AB*(0.85+0.15*spd[i])*(WDOT&&WDOT[i]?1.35:1.0);
+        var aW=9.5*AB*(0.85+0.15*spd[i])*(WDOT&&WDOT[i]?1.35:1.0);
         a=isFinite(aW)?aW:0.9;
       }
       AL[i]=a;
       if(!isFinite(AL[i])) AL[i]=0.9;
       if(wProg>0.001){
         var wpx2=wpx*(1.0-0.985*wProg);
-        WD[i]=wpx2<0.22?0.22:(wpx2>8.5?8.5:wpx2);
+        WD[i]=wpx2<0.40?0.40:(wpx2>8.5?8.5:wpx2);
       } else { WD[i]=wpx<0.9?0.9:(wpx>8.5?8.5:wpx); }
       HZB[i]=a*HZ0[i];
     }
@@ -1337,9 +1337,10 @@ window.pwBuild=function(){
   for(var k=0;k<NPv;k++){
     var pi=order[Math.floor(k*n/NPv)];
     var u=(cand[pi*2]/cw)-0.5, v=0.5-(cand[pi*2+1]/ch);
-    tx[idx[k]]=ccx+rx*(u*wordW)+ux*(v*wordH);
-    ty[idx[k]]=ccy+ry*(u*wordW)+uy*(v*wordH);
-    tz[idx[k]]=ccz+rz*(u*wordW)+uz*(v*wordH);
+    var jx=(Math.random()-0.5)*2.2, jy=(Math.random()-0.5)*2.2;
+    tx[idx[k]]=ccx+rx*((u+jx/cw)*wordW)+ux*((v-jy/ch)*wordH);
+    ty[idx[k]]=ccy+ry*((u+jx/cw)*wordW)+uy*((v-jy/ch)*wordH);
+    tz[idx[k]]=ccz+rz*((u+jx/cw)*wordW)+uz*((v-jy/ch)*wordH);
     dot[idx[k]]=candDot[pi];
     del[idx[k]]=Math.random();
   }
@@ -2064,7 +2065,7 @@ html.hw-word #scene canvas{filter:brightness(0.40) saturate(0.70)}
    ================================================================ */
 (function(){
   var HW={state:'idle',p:0,t0:0,lastEnd:-1e9,cool:7000,lastMove:performance.now(),
-          in:1.10,hold:2.10,out:1.20,interrupt:false,src:'',held:false,charge:false,chargeT0:0,boost:0};
+          in:0.85,hold:2.10,out:1.20,interrupt:false,src:'',held:false,charge:false,chargeT0:0,boost:0};
   var reduced=false;
   try{ reduced=matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
   var cv=document.createElement('canvas'), g=null, dots=null, W=0, H=0, built=false;
