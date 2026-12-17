@@ -312,6 +312,7 @@ header .hmeta{display:flex;align-items:center;gap:0}
 .loadsec .lhead{position:relative;z-index:3;padding:104px 40px 0}
 .loadsec .lbody{position:relative;z-index:3;padding:0 40px;margin-top:clamp(26px,5.4vh,58px);max-width:min(720px,60vw)}
 .loadsec h2{font-size:clamp(32px,4.5vw,66px);line-height:1.0;max-width:17ch}
+.loadsec h2.ltwo span{display:block}
 .loadsec .llede{margin-top:24px;max-width:40ch;color:rgba(244,243,239,.6);
   font-size:clamp(14px,1.08vw,17px);line-height:1.6;letter-spacing:-.005em}
 .loadsec .llede b{font-weight:400;color:rgba(244,243,239,.9)}
@@ -326,20 +327,20 @@ header .hmeta{display:flex;align-items:center;gap:0}
   box-shadow:0 0 9px rgba(201,255,61,.85);transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s}
 .ltel.surge .s i{transform:scale(1.9);box-shadow:0 0 20px rgba(201,255,61,1)}
 .lside{flex:none;color:var(--dim2);text-align:right;white-space:nowrap;padding-bottom:1px}
-.lside b{color:var(--dim);font-weight:400;unicode-bidi:isolate}
+.lside b{color:var(--dim);font-weight:400;unicode-bidi:isolate;direction:ltr}
 [dir="rtl"] .loadsec .lbody{text-align:right}
 [dir="rtl"] .loadsec .llede{margin-left:auto}
-[dir="rtl"] .ltel{flex-direction:row-reverse}
 [dir="rtl"] .lside{text-align:left}
-[dir="rtl"] .loadsec h2{line-height:1.26;letter-spacing:0;max-width:24ch}
+[dir="rtl"] .loadsec h2{line-height:1.26;letter-spacing:0}
 [dir="rtl"] .loadsec .llede{line-height:1.8}
 @media(max-width:900px){
   .loadsec{min-height:92svh}
   .loadsec .lhead{padding:76px 18px 0}
   .loadsec .lbody{padding:0 18px;margin-top:26px;max-width:100%}
   .loadsec h2{font-size:clamp(29px,8.4vw,40px);max-width:20ch}
+  .loadsec h2.ltwo span{display:block}
   .loadsec .llede{margin-top:18px;max-width:34ch;font-size:14px}
-  .loadsec .lfoot{padding:0 18px 26px;flex-direction:column;align-items:stretch;gap:12px}
+  .loadsec .lfoot{padding:0 18px 30px;flex-direction:column;align-items:stretch;gap:16px}
   .ltel{gap:14px;flex-wrap:wrap;padding-top:12px}
   .ltel span{gap:6px}
   .lside{text-align:left;order:-1}
@@ -535,7 +536,7 @@ header .hmeta{display:flex;align-items:center;gap:0}
     <canvas id="lcv" aria-hidden="true"></canvas>
     <div class="lhead head mono"><span><span class="idx">08</span> / اللَوَد</span><span>ثابت، تحت الحِمل</span></div>
     <div class="lbody">
-      <h2 class="words">التيار يتغيّر. الهيكل <em>يصمد.</em></h2>
+      <h2 class="ltwo" data-a><span>التيار يتغيّر.</span><span>الهيكل <em>يصمد.</em></span></h2>
       <p class="llede" data-a>كل نظام نبنيه مرسوم ليبقى على شكله حين يصل الحِمل. العاصفة ليست الخطر. <b>الخطر في هيكل يتحرك معها.</b></p>
     </div>
     <div class="lfoot">
@@ -1897,7 +1898,7 @@ addEventListener('visibilitychange',function(){
   }
   function camAt(t,en){
     var az=0.50+Math.sin(t*0.095)*0.075;
-    var dist=(isM?18.6:15.4)-en*0.85;
+    var dist=(isM?19.6:15.4)-en*0.85;
     var el=0.255+Math.sin(t*0.071)*0.016;
     eye[0]=Math.sin(az)*Math.cos(el)*dist;
     eye[2]=Math.cos(az)*Math.cos(el)*dist;
@@ -2017,7 +2018,7 @@ addEventListener('visibilitychange',function(){
     pscale=(cv.height*0.5)/Math.tan(FOV*0.5);
     if(gl) gl.viewport(0,0,cv.width,cv.height);
     var rtl=(document.documentElement.getAttribute('dir')==='rtl');
-    SHIFT[0]=W<760?0:(rtl?-0.27:0.27); SHIFT[1]=W<760?-0.30:-0.03;
+    SHIFT[0]=W<760?0:(rtl?-0.27:0.27); SHIFT[1]=W<760?-0.19:-0.03;
   }
 
   /* ---------------- state ---------------- */
