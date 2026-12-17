@@ -1900,15 +1900,15 @@ html.vcur-on.vcur-native,html.vcur-on.vcur-native *{cursor:auto!important}
   filter:brightness(0) invert(1);animation:vcurspin 5s linear infinite;will-change:transform}
 #vcur.lime i{filter:none}
 #vcur.link i{animation-duration:2.6s}
-#vcur b{position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-1px 0 0 -1px;border-radius:50%;
-  background:#C9FF3D;box-shadow:0 0 0 1px rgba(11,11,12,.55)}
+#vcur b{position:absolute;left:50%;top:50%;width:1px;height:1px;margin:-.5px 0 0 -.5px;border-radius:50%;
+  background:#fff}
 @keyframes vcurspin{to{transform:rotate(360deg)}}
 html.vcur-still #vcur i{animation:none}
 </style>
 <script>
 (function(){
   var m=/[?&]cursor=([a-z0-9]+)/.exec(location.search);
-  var mode=m?m[1]:'1';
+  var mode=m?m[1]:'lime';
   if(mode==='0'||mode==='off') return;
   if(!matchMedia('(pointer:fine)').matches && (navigator.maxTouchPoints||0)>0) return;
   var reduced=false;
