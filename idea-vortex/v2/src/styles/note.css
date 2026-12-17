@@ -1,0 +1,26 @@
+/* ---------- 08 / note : the surface ---------- */
+.qsec{position:relative;min-height:88vh;padding:0;display:flex;flex-direction:column;justify-content:flex-start;
+  background:linear-gradient(180deg,rgba(11,11,12,0) 0%,rgba(11,11,12,.94) 14%,#0B0B0C 26%,#0B0B0C 100%);
+  overflow:hidden}
+.qsec .qhead{position:relative;z-index:3;padding:104px 40px 0}
+.qsec #wcv{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
+.qwrap{position:relative;z-index:2;flex:1;display:flex;align-items:flex-start;justify-content:flex-start;
+  padding:min(9vh,96px) 40px 0;pointer-events:none}
+.quote{max-width:min(1080px,88vw)}
+.quote .rule{width:64px;height:1px;background:var(--lime);margin-bottom:34px;opacity:.85}
+.quote p{font-family:var(--sans);font-weight:300;font-size:clamp(30px,4.1vw,62px);line-height:1.14;
+  letter-spacing:-.022em;color:var(--paper);text-wrap:balance}
+.quote p em{font-style:normal;color:var(--lime)}
+.quote .qmeta{margin-top:26px;color:var(--dim2);display:flex;gap:22px;align-items:center}
+.quote .qmeta .dot2{width:5px;height:5px;border-radius:50%;background:var(--lime);display:inline-block}
+[dir="rtl"] .qwrap{justify-content:flex-end;text-align:right}
+[dir="rtl"] .quote .rule{margin-left:auto}
+[dir="rtl"] .quote p{letter-spacing:0;line-height:1.42;font-weight:400}
+[dir="rtl"] .quote .qmeta{justify-content:flex-start;flex-direction:row-reverse}
+@media(max-width:900px){
+  .qsec{min-height:78vh}
+  .qsec .qhead{padding:76px 18px 0}
+  .qwrap{padding:7vh 18px 0}
+  .quote p{font-size:clamp(26px,7.6vw,40px);line-height:1.2}
+  [dir="rtl"] .quote p{line-height:1.5}
+}

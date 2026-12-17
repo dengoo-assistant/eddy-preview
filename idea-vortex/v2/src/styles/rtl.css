@@ -1,0 +1,34 @@
+/* ---------- rtl ---------- */
+[dir="rtl"]{--sans:'IBM Plex Sans Arabic','Bricolage Grotesque',system-ui,sans-serif}
+[dir="rtl"] body{letter-spacing:0}
+[dir="rtl"] .mono{letter-spacing:0;text-transform:none;font-size:12px}
+[dir="rtl"] .idx,[dir="rtl"] #secind{unicode-bidi:isolate;direction:ltr}
+[dir="rtl"] h2{line-height:1.34;letter-spacing:0;max-width:26ch}
+[dir="rtl"] p,[dir="rtl"] .fact,[dir="rtl"] .cmprow span,[dir="rtl"] .whylede,[dir="rtl"] .nrow{line-height:1.85}
+[dir="rtl"] .bigmail{line-height:1.42;letter-spacing:0}
+[dir="rtl"] .hero .tag p{letter-spacing:0;line-height:1.7;max-width:36ch}
+[dir="rtl"] h2 em{font-weight:700}
+[dir="rtl"] #clock{direction:ltr;unicode-bidi:isolate}
+[dir="rtl"] .tags span{font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em}
+[dir="rtl"] .wm{direction:ltr;justify-content:flex-end;font-family:'Bricolage Grotesque',system-ui,sans-serif}
+[dir="rtl"] .fwm{direction:ltr;text-align:right;font-family:'Bricolage Grotesque',system-ui,sans-serif}
+[dir="rtl"] .hero .tag .r{text-align:left}
+[dir="rtl"] #ihint{right:auto;left:40px}
+[dir="rtl"] #prog{transform-origin:right}
+[dir="rtl"] .pfill{transform-origin:right}
+[dir="rtl"] nav a::after{left:auto;right:0;transform-origin:right}
+[dir="rtl"] .cap::before{background:linear-gradient(270deg,rgba(201,255,61,.07),transparent)}
+[dir="rtl"] .proj:hover .nm{transform:translateX(-16px)}
+[dir="rtl"] .proj .mark{right:auto;left:0;transform:translateX(8px)}
+[dir="rtl"] .proj:hover .mark{transform:none}
+[dir="rtl"] .proj .sweep,[dir="rtl"] [data-a="line"]{transform-origin:right}
+[dir="rtl"] .pline,[dir="rtl"] .rail0{left:auto;right:0}
+[dir="rtl"] .step .tick{left:auto;right:0}
+[dir="rtl"] .cmprow.eddy{background:linear-gradient(270deg,rgba(201,255,61,.07),rgba(201,255,61,0) 70%)}
+[dir="rtl"] .field label{left:auto;right:0}
+[dir="rtl"] .field input,[dir="rtl"] .field textarea{text-align:right}
+[dir="rtl"] .words span{padding-bottom:.18em;margin-bottom:-.18em}
+[dir="rtl"] .band span{direction:rtl}
+[dir="rtl"] .hzone{margin-left:0!important;margin-right:14px}
+@media(max-width:900px){.hmeta{display:flex!important;align-items:center}.hmeta #secind,.hmeta .hzone{display:none}}
+@media(max-width:900px){[dir="rtl"] #ihint{left:18px;right:auto}}
