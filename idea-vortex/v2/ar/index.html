@@ -916,7 +916,7 @@ function VXfactory(){
   function setMorph(p){ wProg=p; }
 
   /* ---- scroll shapes: one target per section, particles travel between them ---- */
-  var KTX=null,KTY=null,KTZ=null,KDEL=null,KARC=null,FX=null,FY=null,FZ=null,shProg=0,shName='';
+  var KTX=null,KTY=null,KTZ=null,KDEL=null,KARC=null,FX=null,FY=null,FZ=null,shProg=0,shName='',SH_CX=0;
   var SH_OFFX=-2.2;   /* the column the shape lives in */
   function fib(n){ var d=[],ga=Math.PI*(3-Math.sqrt(5));
     for(var i=0;i<n;i++){ var y=1-(i/(n-1))*2, r=Math.sqrt(Math.max(0,1-y*y)), th=ga*i;
@@ -980,14 +980,23 @@ function VXfactory(){
         var a1=Math.random()*6.2832, a2=Math.acos(2*Math.random()-1);
         x+=Math.sin(a2)*Math.cos(a1)*jr; y+=Math.cos(a2)*jr*0.7; z+=Math.sin(a2)*Math.sin(a1)*jr;
       } else if(name==='layers'){
-        /* four tilted sheets stacked, the top one smaller */
+        /* four plates piled with depth: bottom widest, rims hardened, each turned a little */
         var li2=i%4, uu=Math.random()*2-1, vv=Math.random()*2-1;
-        var onEdge=Math.random()<0.62;
-        if(onEdge){ if(Math.random()<0.5) uu=(uu<0?-1:1); else vv=(vv<0?-1:1); }
-        var w=S*(1.24-li2*0.13), h=S*(0.78-li2*0.07);
-        var px2=uu*w, py2=vv*h, yy=-S*0.72+li2*(S*0.48);
-        var ang=-0.30+li2*0.03, ca2=Math.cos(ang), sa2=Math.sin(ang);
-        x=px2*ca2-py2*sa2; z=px2*sa2+py2*ca2; y=yy+py2*0.06;
+        var rim=(Math.abs(uu)>0.86||Math.abs(vv)>0.84);
+        if(!rim && Math.random()<0.90){
+          if(Math.random()<0.5) uu=(uu<0?-1:1)*(0.86+Math.random()*0.14);
+          else vv=(vv<0?-1:1)*(0.84+Math.random()*0.16);
+        }
+        var W2=S*(1.90-li2*0.20), D2=W2*0.52;
+        var pxx=uu*W2*0.5, pzz=vv*D2*0.5;
+        var yaw=(li2-1.5)*0.11, cy2=Math.cos(yaw), sy2=Math.sin(yaw);
+        var qx=pxx*cy2+pzz*sy2, qz=-pxx*sy2+pzz*cy2;
+        var ta=1.22+li2*0.015, ca2=Math.cos(ta), sa2=Math.sin(ta);
+        var yy2=-S*1.15+li2*(S*0.60);
+        var th2=(rim&&Math.random()<0.55)?(Math.random()-0.5)*0.055*S:0;
+        x=qx+(Math.random()-0.5)*0.02*S;
+        y=yy2-qz*sa2+th2+(Math.random()-0.5)*0.02*S;
+        z=qz*ca2;
       } else if(name==='chain'){
         /* a loop of links facing the viewer, each link turned against the last */
         var nL=7, li3=i%nL, th2=(li3/nL)*6.2832, R=S*0.84;
@@ -1009,6 +1018,7 @@ function VXfactory(){
       var SOX=(name==='tree')?(SH_OFFX>0?-0.45:0.45):((name==='ring')?(SH_OFFX>0?0.85:-0.85):((name==='layers')?(SH_OFFX>0?1.50:-1.50):0));
       var SOY=(name==='tree')?0.25:0;
       KTX[i]=x+SH_OFFX+SOX; KTY[i]=CY+y+SOY; KTZ[i]=z;
+      SH_CX=SH_OFFX+SOX;
     }
   }
   function setShape(name){
@@ -1114,6 +1124,12 @@ function VXfactory(){
           x=KTX[i]*br+(shName==='ring'?Math.cos(T*2.2)*0.10:0);
           y=VX_CY+(KTY[i]-VX_CY)*br;
           z=KTZ[i]*br;
+          if(shName==='layers'){
+            var ra=T*0.09, rca=Math.cos(ra), rsa=Math.sin(ra);
+            var rdx=KTX[i]-SH_CX;
+            x=SH_CX+rdx*rca-z*rsa;
+            z=rdx*rsa+z*rca;
+          }
           vx[i]=0;vy[i]=0;vz[i]=0;
         }
       }
