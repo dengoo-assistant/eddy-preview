@@ -1494,6 +1494,24 @@ function boot(){
     if(ih){ ih.classList.add('on'); setTimeout(function(){ ih.classList.remove('on'); },6400); }
   }
 }
+/* offline frame grabber for the mobile loop video (?grab=1) */
+if(/[?&]grab=1/.test(location.search)){
+  window.__grab=function(steps){
+    if(!VX) return -1;
+    steps=steps||1;
+    for(var i=0;i<steps;i++){
+      var dt=1/30; T+=dt;
+      cur.en+=(0.14-cur.en)*Math.min(1,dt*1.5);
+      cur.lm+=(0.10-cur.lm)*Math.min(1,dt*1.5);
+      energy+=(cur.en-energy)*Math.min(1,dt*4.2);
+      var gcam=sectionCam(dt); gcam.en=energy; gcam.tx=cur.tx; gcam.tz=cur.tz;
+      VX.step(dt,T,energy,cur.lm,gcam,ptrX,ptrY,ptrZ,ptrPow);
+      VX.upload();
+      VX.draw(gcam,0,(0.10+energy*0.26),1.0);
+    }
+    return T;
+  };
+}
 addEventListener('visibilitychange',function(){
   if(!document.hidden && started){ lastT=performance.now(); }
 });
