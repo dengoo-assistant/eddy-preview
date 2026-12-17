@@ -54,7 +54,15 @@ canvas{display:block}
 header{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;
   padding:20px 40px;mix-blend-mode:normal;transition:background .4s,backdrop-filter .4s,padding .4s}
 header.solid{background:rgba(11,11,12,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--rule2);padding:14px 40px}
-header .lg{display:flex;align-items:center;gap:14px}
+header .lg{display:flex;align-items:center;gap:14px;position:relative}
+/* header logo: one quiet re-ink every 10s, same easing family as the wordmark */
+header .lg::after{content:"";position:absolute;left:0;top:-5px;bottom:-5px;width:1px;background:var(--lime);
+  opacity:0;pointer-events:none;will-change:left,opacity}
+header .lg.tick img{animation:lgWipe .76s cubic-bezier(.65,0,.35,1) both}
+header .lg.tick::after{animation:lgCaret .76s cubic-bezier(.65,0,.35,1) both}
+@keyframes lgWipe{from{clip-path:inset(-4px 100% -4px 0);transform:translateY(1.5px)}to{clip-path:inset(-4px 0 -4px 0);transform:none}}
+@keyframes lgCaret{0%{left:0;opacity:0}10%{opacity:.85}85%{opacity:.85}100%{left:100%;opacity:0}}
+@media(prefers-reduced-motion:reduce){header .lg.tick img,header .lg.tick::after{animation:none!important}}
 header img{height:20px;filter:invert(1);transition:height .4s}
 header.solid img{height:17px}
 nav{display:flex;gap:30px;color:var(--dim)}
@@ -260,12 +268,10 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
 @keyframes preOut{to{opacity:0;visibility:hidden}}
 #pre{animation:preOut .7s 4.6s forwards}
 #ihint{display:none!important}
-/* fail-safe: the wordmark and hero copy are visible by 2.4s whatever happens in JS */
+/* fail-safe: wordmark and hero copy are visible by 4s whatever happens in JS,
+   i.e. only after the entrance animation (1.59s) has had time to finish */
 @keyframes wmSafe{to{opacity:1;transform:none}}
-.wm span,.wm b,.hero .tag,.hero .kick{animation:wmSafe .01s linear 2.4s forwards}
-/* fail-open: the wordmark is painted from the first frame, never hidden by CSS */
-.wm span{opacity:1!important}
-.wm b{opacity:1!important}
+.wm span,.wm b,.hero .tag,.hero .kick{animation:wmSafe .01s linear 4s forwards}
 </style>
 <noscript><style>.wm span,.wm b,.hero .tag,.hero .kick{opacity:1!important;transform:none!important}#pre{display:none!important}body{overflow:auto!important;height:auto!important}</style></noscript>
 </head>
@@ -1313,13 +1319,28 @@ function forceWm(){
   wm.style.transform='none';
   document.querySelectorAll('.hero .tag, .hero .kick').forEach(function(el){ el.style.transition='none'; el.style.opacity='1'; el.style.transform='none'; });
 }
+var lgEl=document.querySelector('header .lg'), lgTimer=null, lgBusy=false, lgTicks=0;
+function logoTick(){
+  if(reduce||!lgEl||!introDone||document.hidden||lgBusy) return;
+  lgBusy=true; lgTicks++;
+  lgEl.classList.remove('tick');
+  void lgEl.offsetWidth;
+  lgEl.classList.add('tick');
+  window.__lgAt=performance.now(); window.__lgTicks=lgTicks;
+  setTimeout(function(){ lgBusy=false; lgEl.classList.remove('tick'); },900);
+}
+function armLogo(){ if(lgTimer||reduce) return; lgTimer=setInterval(logoTick,10000); }
 function heroIn(){
   if(heroShown)return; heroShown=true;
+  /* wordmark entrance: the approved page's timing, unchanged.
+     per letter i: transform 1.3s cubic-bezier(.16,1,.3,1) + opacity .9s, both delayed i*95ms,
+     letters rise from translateY(120%); the lime dot scales in at 420ms. */
   var spans=wm.querySelectorAll('span');
+  window.__wmT0=performance.now();
   for(var i=0;i<spans.length;i++){
     (function(s,i){
-      s.style.transition='transform 1.3s cubic-bezier(.16,1,.3,1) '+(i*95)+'ms';
-      s.style.transform='translateY(26px)'; s.style.opacity='1';
+      s.style.transition='transform 1.3s cubic-bezier(.16,1,.3,1) '+(i*95)+'ms, opacity .9s '+(i*95)+'ms';
+      s.style.transform='translateY(120%)'; s.style.opacity='0';
       requestAnimationFrame(function(){ setTimeout(function(){ s.style.transform='none'; s.style.opacity='1'; },30); });
     })(spans[i],i);
   }
@@ -1327,7 +1348,7 @@ function heroIn(){
   dot.style.transition='transform 1s cubic-bezier(.16,1,.3,1) 420ms, opacity .6s 420ms';
   dot.style.transform='scale(0)'; dot.style.opacity='1';
   setTimeout(function(){ dot.style.transform='none'; },60);
-  setTimeout(forceWm,1400);
+  armLogo();
   document.querySelectorAll('.hero .tag, .hero .kick').forEach(function(el,i){
     el.style.transition='opacity 1s cubic-bezier(.16,1,.3,1) '+(300+i*160)+'ms, transform 1s cubic-bezier(.16,1,.3,1) '+(300+i*160)+'ms';
     el.style.opacity='0'; el.style.transform='translateY(20px)';
@@ -1491,7 +1512,7 @@ function boot(){
   setTimeout(function(){ if(!heroShown) heroIn(); },700);
   setTimeout(function(){ introT=INTRO_END; introDone=true; if(!heroShown) heroIn(); },4200);
   if(FF || reduce || !VX){ introT=INTRO_END; introDone=true; heroIn(); }
-  setTimeout(forceWm,2600);
+  setTimeout(forceWm,4000);
 
   try{ console.log('[vortex] path='+window.__vxPath+' why='+window.__vxWhy+' np='+(VX?VX.NP:0)); }catch(e){}
   lastT=performance.now();
