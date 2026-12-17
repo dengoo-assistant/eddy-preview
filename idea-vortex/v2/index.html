@@ -1250,8 +1250,8 @@ var INTRO=[
   {t:2.35, p:[0,-0.4,7.5],   l:[0,1.2,0],   f:84, fl:0.25, m:1.70},
   {t:2.90, p:[-2.2,3.2,20.5],l:[-2.2,1.30,0],f:62,fl:0.00, m:1.00}
 ];
-var INTRO_END=2.90;
-var introT=0, introDone=false, started=false;
+var INTRO_END=0.0;
+var introT=0, introDone=true, started=true;
 var energy=0.10, kick=0, pulse=0, pulseY=0;
 var T=0, lastT=performance.now(), raf=0;
 
@@ -2176,14 +2176,11 @@ html.hw-charge #scene canvas{filter:saturate(1.22) brightness(1.09) contrast(1.0
     if(reduced){ if(HW.state!=='idle'){ HW.state='idle'; HW.p=0; draw(0); if(window.__vx) window.__vx.setMorph(0);} return; }
     var onHero=true;
     if(heroSec){ var r=heroSec.getBoundingClientRect(); onHero=r.bottom>80 && r.top<innerHeight; }
-    if(!onHero && HW.state!=='idle'){
-      HW.state='idle'; HW.p=0; draw(0); if(window.__vx) window.__vx.setMorph(0); HW.lastEnd=now; HW.interrupt=false; HW.charge=false; return;
-    }
     /* word-first: the page rests on the wordmark; a hold (or a scroll) turns
        it into the vortex, and the next hold brings the letters back. */
     if(HW.state==='word' && scrollY>innerHeight*0.20){ HW.state='toVortex'; HW.t0=now; }
     if(!window.PW || !window.PW.built){
-      if(HW.t0===0 && now-HW.lastEnd>5200){ if(window.pwBuild&&window.pwBuild()){ HW.state='toWord'; HW.t0=now; HW.p=0; } }
+      if(HW.t0===0 && now-HW.lastEnd>250){ var okB=(window.pwBuild&&window.pwBuild())||(window.__vx?false:build()); if(okB){ HW.state='toWord'; HW.t0=now; HW.p=0; HW.wasHeld=HW.held; } }
     }
     if(HW.state==='toWord'){
       var u=(now-HW.t0)/(HW.in*1000); if(u>1)u=1;
@@ -2200,6 +2197,7 @@ html.hw-charge #scene canvas{filter:saturate(1.22) brightness(1.09) contrast(1.0
       HW.p=0;
       if(HW.held && !HW.wasHeld){ HW.state='toWord'; HW.t0=now; }
     }
+    if(HW.state==='word'||HW.state==='vortex'){ /* at rest */ }
     HW.wasHeld=HW.held;
     if(window.PW&&window.PW.built&&window.__vx) window.__vx.setMorph(HW.p); else draw(HW.p);
     if(wmEl){ if(HW.p>0.02) wmEl.style.opacity=Math.max(0,1-HW.p*1.55).toFixed(3); else if(wmEl.style.opacity) wmEl.style.opacity=''; }
