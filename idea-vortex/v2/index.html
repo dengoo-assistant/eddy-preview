@@ -897,13 +897,13 @@ function VXfactory(){
 
   /* ---- scroll shapes: one target per section, particles travel between them ---- */
   var KTX=null,KTY=null,KTZ=null,KDEL=null,KARC=null,FX=null,FY=null,FZ=null,shProg=0,shName='';
-  var SH_OFFX=4.6;   /* the column the shape lives in */
+  var SH_OFFX=5.4;   /* the column the shape lives in */
   function fib(n){ var d=[],ga=Math.PI*(3-Math.sqrt(5));
     for(var i=0;i<n;i++){ var y=1-(i/(n-1))*2, r=Math.sqrt(Math.max(0,1-y*y)), th=ga*i;
       d.push([Math.cos(th)*r,y,Math.sin(th)*r]); } return d; }
   var TREE_D=fib(7);
   function buildShape(name){
-    var S=(innerWidth<900?2.5:3.4), CY=VX_CY;
+    var S=(innerWidth<900?2.4:3.1), CY=VX_CY;
     KTX=new Float32Array(NP);KTY=new Float32Array(NP);KTZ=new Float32Array(NP);
     for(var i=0;i<NP;i++){
       var x=0,y=0,z=0;
