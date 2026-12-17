@@ -1927,190 +1927,67 @@ addEventListener('visibilitychange',function(){
 <style id="vcur-css">
 html.vcur-on,html.vcur-on body,html.vcur-on a,html.vcur-on button{cursor:none}
 html.vcur-on.vcur-native,html.vcur-on.vcur-native *{cursor:auto!important}
-#vcur{position:fixed;left:0;top:0;width:128px;height:128px;z-index:80;pointer-events:none;will-change:transform;opacity:0;transition:opacity .15s linear;contain:strict}
+#vcur{position:fixed;left:0;top:0;width:26px;height:26px;z-index:80;pointer-events:none;
+  will-change:transform;opacity:0;transition:opacity .14s linear;contain:strict}
 #vcur.on{opacity:1}
+#vcur i{position:absolute;inset:0;display:block;
+  background-repeat:no-repeat;background-position:center;background-size:100% 100%;
+  filter:brightness(0) invert(1);animation:vcurspin 5s linear infinite;will-change:transform}
+#vcur.lime i{filter:none}
+#vcur.link i{animation-duration:2.6s}
+#vcur b{position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-1px 0 0 -1px;border-radius:50%;
+  background:#C9FF3D;box-shadow:0 0 0 1px rgba(11,11,12,.55)}
+@keyframes vcurspin{to{transform:rotate(360deg)}}
+html.vcur-still #vcur i{animation:none}
 </style>
 <script>
-/* ================================================================
-   two pointers made of the hero itself.
-   ?cursor=lens  (default) a circle of the vortex under the hand,
-                 magnified and twisted: the page bends where you point.
-   ?cursor=grains  a spiral of lime grains with a tail.
-   ?cursor=0 turns both off. window.__vcur=false too.
-   ================================================================ */
 (function(){
-  /* off unless asked for: ?cursor=1 (or ?cursor=grains) */
   var m=/[?&]cursor=([a-z0-9]+)/.exec(location.search);
-  var mode=m?m[1]:'off';
-  if(mode==='1') mode='grains';
+  var mode=m?m[1]:'1';
   if(mode==='0'||mode==='off') return;
-  var still=false;
-  try{ still=matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
   if(!matchMedia('(pointer:fine)').matches && (navigator.maxTouchPoints||0)>0) return;
-
-  var S=128, C=S/2;
-  var cv=document.createElement('canvas'); cv.id='vcur';
-  var dpr=Math.min(2,window.devicePixelRatio||1);
-  cv.width=Math.round(S*dpr); cv.height=Math.round(S*dpr);
-  document.documentElement.classList.add('vcur-on');
-  document.body.appendChild(cv);
-  var g=cv.getContext('2d'); g.scale(dpr,dpr);
-
-  var hero=document.getElementById('cv');
-  var x=-300,y=-300,tx=-300,ty=-300,p2x=-300,p2y=-300;
-  var seen=false, native=false, overLink=false, vis=false;
-  var speed=0, rot=0, last=performance.now(), idleT=0, trail=[];
-
+  var reduced=false;
+  try{ reduced=matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
+  if(reduced) document.documentElement.classList.add('vcur-still');
+  var wrap=document.createElement('div'); wrap.id='vcur';
+  if(mode==='lime') wrap.className='lime';
+  var glyph=document.createElement('i');
+  glyph.style.backgroundImage='url("../../favicon.svg")';
+  var dot=document.createElement('b');
+  wrap.appendChild(glyph); wrap.appendChild(dot);
+  document.body.appendChild(wrap);
+  var heroSec=document.querySelector('#top')||document.querySelector('.hero');
+  var x=-100,y=-100,tx=-100,ty=-100,seen=false,native=false,link=false;
   function isNative(el){ return !!(el&&el.closest&&el.closest('input,textarea,select,[contenteditable="true"]')); }
   function isLink(el){ return !!(el&&el.closest&&el.closest('a,button,[role="button"],summary,label')); }
-
   addEventListener('pointermove',function(e){
     if(e.pointerType && e.pointerType!=='mouse' && e.pointerType!=='pen') return;
-    tx=e.clientX; ty=e.clientY;
-    if(!seen){ x=tx; y=ty; seen=true; }
-    var d=Math.sqrt((tx-p2x)*(tx-p2x)+(ty-p2y)*(ty-p2y));
-    speed=Math.min(1.6, speed*0.70 + d*0.040);
-    p2x=tx; p2y=ty; idleT=0;
-    overLink=isLink(e.target); native=isNative(e.target);
+    tx=e.clientX; ty=e.clientY; if(!seen){ x=tx; y=ty; seen=true; }
+    native=isNative(e.target); link=isLink(e.target);
+    wrap.classList.toggle('link',link);
     document.documentElement.classList.toggle('vcur-native',native);
   },{passive:true});
-  addEventListener('pointerdown',function(){ speed=Math.min(1.9,speed+0.6); },{passive:true});
   document.addEventListener('mouseleave',function(){ seen=false; });
   document.addEventListener('mouseenter',function(){ seen=true; });
-
-  var heroSec=document.querySelector('#top')||document.querySelector('.hero');
-  function heroLive(){
-    if(!hero||!hero.width||!hero.height) return false;
-    if(heroSec){
-      var hb=heroSec.getBoundingClientRect();
-      return hb.bottom>80 && hb.top<innerHeight;
-    }
+  function live(){
+    if(!seen||native) return false;
+    if(heroSec){ var r=heroSec.getBoundingClientRect(); return r.bottom>80 && r.top<innerHeight; }
     return scrollY<innerHeight*0.92;
   }
-
-  /* the lens warps what is under it: a real swirl on real pixels,
-     with a red/blue split so the edge reads like glass */
-  var warp=document.createElement('canvas'), wg=null, wD=0;
-  function lens(R,sN){
-    var k=(still?1.22:1.22+0.26*sN);
-    var rad=Math.round(R*dpr);
-    wD=rad*2;
-    if(warp.width!==wD){ warp.width=wD; warp.height=wD; wg=warp.getContext('2d',{willReadFrequently:true}); }
-    if(!wg) return;
-    var scaleX=hero.width/innerWidth, scaleY=hero.height/innerHeight;
-    var srcSide=(rad*2/k);
-    var sx=x*scaleX-srcSide/2, sy=y*scaleY-srcSide/2;
-    wg.clearRect(0,0,wD,wD);
-    try{ wg.drawImage(hero, sx, sy, srcSide, srcSide, 0,0, wD, wD); }catch(e){ return; }
-    var src=null;
-    try{ src=wg.getImageData(0,0,wD,wD); }catch(e){ return; }
-    var sd=src.data;
-    var out=g.createImageData(wD,wD), od=out.data;
-    var cc=wD/2, twist=(still?0.55:0.55+0.40*sN), chroma=2.2*dpr;
-    for(var yy=0;yy<wD;yy++){
-      var dy=yy-cc;
-      for(var xx=0;xx<wD;xx++){
-        var dx=xx-cc;
-        var r=Math.sqrt(dx*dx+dy*dy);
-        var o=(yy*wD+xx)*4;
-        if(r>rad){ od[o+3]=0; continue; }
-        var th=Math.atan2(dy,dx);
-        var f=1-r/rad;
-        var a=th+twist*f*f;
-        var edge=1-Math.max(0,(r-(rad-1.4))/1.4);
-        var cxr=cc+Math.cos(a)*r, cyr=cc+Math.sin(a)*r;
-        var px=Math.round(cxr), py=Math.round(cyr);
-        if(px<0)px=0; else if(px>=wD)px=wD-1;
-        if(py<0)py=0; else if(py>=wD)py=wD-1;
-        var i0=(py*wD+px)*4;
-        var c2=Math.round(chroma*(r/Math.max(1,rad)));
-        var px2=px+c2, px3=px-c2;
-        if(px2>=wD)px2=wD-1; if(px3<0)px3=0;
-        var rv=sd[(py*wD+px2)*4], gv=sd[i0+1], bv=sd[(py*wD+px3)*4+2];
-        od[o]  =rv>150?255:(rv*1.30)|0;
-        od[o+1]=gv>150?255:(gv*1.30)|0;
-        od[o+2]=bv>150?255:(bv*1.30)|0;
-        od[o+3]=255*edge;
-      }
-    }
-    g.putImageData(out, Math.round(C-R), Math.round(C-R));
-    var dg=g.createLinearGradient(C-R*0.7,C-R*0.7,C+R*0.7,C+R*0.7);
-    dg.addColorStop(0,'rgba(255,255,255,0.10)');
-    dg.addColorStop(0.5,'rgba(255,255,255,0)');
-    dg.addColorStop(1,'rgba(11,11,12,0.22)');
-    g.save(); g.beginPath(); g.arc(C,C,R-1.2,0,6.2832); g.clip();
-    g.fillStyle=dg; g.fillRect(C-R,C-R,2*R,2*R); g.restore();
-    g.strokeStyle='rgba(201,255,61,0.35)'; g.lineWidth=2.4;
-    g.beginPath(); g.arc(C,C,R-2.6,0,6.2832); g.stroke();
-    g.strokeStyle='rgba(11,11,12,0.65)'; g.lineWidth=1;
-    g.beginPath(); g.arc(C,C,R-1.4,0,6.2832); g.stroke();
-    g.strokeStyle='rgba(201,255,61,0.85)'; g.lineWidth=1;
-    g.beginPath(); g.arc(C,C,R-0.5,0,6.2832); g.stroke();
-    var og=g.createRadialGradient(C,C,R*0.86,C,C,R*1.28);
-    og.addColorStop(0,'rgba(201,255,61,0.16)');
-    og.addColorStop(1,'rgba(201,255,61,0)');
-    g.fillStyle=og; g.beginPath(); g.arc(C,C,R*1.28,0,6.2832); g.fill();
-    g.fillStyle='rgba(246,245,241,0.95)';
-    g.beginPath(); g.arc(C,C,1.35,0,6.2832); g.fill();
-  }
-
-  function grains(R,sN){
-    var N=13;
-    if(!still && sN>0.10){
-      trail.push([x,y]); if(trail.length>9) trail.shift();
-      for(var k=0;k<trail.length;k++){
-        var f=(k+1)/trail.length, ox=(x-trail[k][0]), oy=(y-trail[k][1]);
-        if(!ox&&!oy) continue;
-        g.fillStyle='rgba(201,255,61,'+(0.22*f*f*(0.35+sN)).toFixed(3)+')';
-        g.beginPath(); g.arc(C+ox*0.5,C+oy*0.5,0.8+1.4*f,0,6.2832); g.fill();
-      }
-    } else if(trail.length) trail.length=0;
-    var gr=g.createRadialGradient(C,C,0,C,C,R*1.7);
-    gr.addColorStop(0,'rgba(201,255,61,0.26)');
-    gr.addColorStop(0.5,'rgba(201,255,61,0.08)');
-    gr.addColorStop(1,'rgba(201,255,61,0)');
-    g.fillStyle=gr; g.beginPath(); g.arc(C,C,R*1.7,0,6.2832); g.fill();
-    for(var i=0;i<N;i++){
-      var u=i/(N-1), a=rot+u*3.3, r=R*(0.20+0.80*u);
-      g.fillStyle='rgba(201,255,61,'+((1.0-0.35*u)).toFixed(2)+')';
-      g.beginPath(); g.arc(C+Math.cos(a)*r, C+Math.sin(a)*r, 0.7+1.5*u, 0, 6.2832); g.fill();
-    }
-    g.fillStyle='rgba(246,245,241,0.96)';
-    g.beginPath(); g.arc(C,C,1.4,0,6.2832); g.fill();
-  }
-
-  function frame(now){
-    requestAnimationFrame(frame);
+  var last=performance.now();
+  function tick(now){
+    requestAnimationFrame(tick);
     var dt=Math.min(0.05,(now-last)/1000); last=now;
-    if(window.__vcur===false){ cv.classList.remove('on'); document.documentElement.classList.remove('vcur-on'); return; }
-    if(!seen){ cv.classList.remove('on'); return; }
-    x+=(tx-x)*Math.min(1,dt*28); y+=(ty-y)*Math.min(1,dt*28);
-    idleT+=dt; speed*=Math.exp(-dt*3.2);
-    if(!still) rot+=dt*(0.55+speed*1.5);
-    var sN=Math.min(1,speed/1.2);
-    var settle=idleT>0.35?Math.max(0.80,1-(idleT-0.35)*0.8):1;
-    var ok=heroLive();
-    vis = !native && ok;
-    cv.classList.toggle('on', vis);
-    document.documentElement.classList.toggle('vcur-on', vis);
-    if(!vis) return;
-    cv.style.transform='translate3d('+Math.round(x-C)+'px,'+Math.round(y-C)+'px,0)';
-    g.clearRect(0,0,S,S);
-    if(mode==='grains'){
-      grains((12+7*sN)*settle, sN);
-    } else if(overLink){
-      /* a clean ring: this thing is clickable */
-      var R=17*settle;
-      g.strokeStyle='rgba(201,255,61,0.9)'; g.lineWidth=1.2;
-      g.beginPath(); g.arc(C,C,R,0,6.2832); g.stroke();
-      g.fillStyle='rgba(246,245,241,0.95)';
-      g.beginPath(); g.arc(C,C,1.4,0,6.2832); g.fill();
-    } else {
-      lens(34*settle, sN);
-    }
-    window.__vcur={mode:mode,x:x,y:y,sN:sN,rot:rot,settle:settle,vis:vis,link:overLink,native:native};
+    var on=live();
+    wrap.classList.toggle('on',on);
+    document.documentElement.classList.toggle('vcur-on',on);
+    if(!on) return;
+    x+=(tx-x)*Math.min(1,dt*30); y+=(ty-y)*Math.min(1,dt*30);
+    var s=link?1.2:1.0;
+    wrap.style.transform='translate3d('+Math.round(x-13)+'px,'+Math.round(y-13)+'px,0) scale('+s+')';
+    window.__vcur={x:x,y:y,on:on,link:link,native:native,mode:mode};
   }
-  requestAnimationFrame(frame);
+  requestAnimationFrame(tick);
 })();
 </script>
 </body>
