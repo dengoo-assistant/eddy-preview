@@ -149,4 +149,5 @@ body.past #map{opacity:0}
   #skip{position:fixed;left:18px;bottom:18px;margin:0;font-size:9px;padding:9px 12px;background:rgba(11,11,12,.6);backdrop-filter:blur(6px)}
   #hud{margin-top:2px}
   .bx .bx-cd{white-space:pre-wrap;word-break:break-word;font-size:9px;padding:22px 8px 4px}
+  .bx .bx-cd span{white-space:inherit;overflow:visible}
 }
