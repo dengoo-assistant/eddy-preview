@@ -548,7 +548,11 @@ var tgt=SEC[0];
 /* ================================================================
    WebGL
    ================================================================ */
-var VX = (function(){ try{ return VXfactory(); }catch(e){ window.__vxErr=String(e&&e.stack||e); return null; } })();
+var GLQ=location.search;
+var GLFORCE = /[?&]gl=1\b/.test(GLQ) ? 1 : (/[?&]gl=0\b/.test(GLQ) ? 0 : -1);
+var VX = GLFORCE===0 ? null : (function(){ try{ return VXfactory(); }catch(e){ window.__vxErr=String(e&&e.stack||e); return null; } })();
+window.__vxPath = VX ? '3d' : '2d';
+window.__vxWhy = GLFORCE===0 ? 'forced-gl0' : (VX ? 'ok' : (window.__vxErr?'shader':'nogl'));
 function VXfactory(){
   var cv=document.getElementById('cv');
   var opts={alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:false,powerPreference:'high-performance'};
@@ -1003,6 +1007,21 @@ function VXfactory(){
       draw(cam,MD,flash,light,expo,lu);
     },
     NP:NP,
+    probe3:function(){
+      try{
+        var w=32,h=32,a=new Uint8Array(w*h*4),out=[];
+        var pts=[[0.50,0.50],[0.50,0.26],[0.50,0.74],[0.30,0.38],[0.70,0.38]];
+        for(var q=0;q<pts.length;q++){
+          var px=Math.max(0,Math.min(TW-w,Math.floor(TW*pts[q][0]-w/2)));
+          var py=Math.max(0,Math.min(TH-h,Math.floor(TH*pts[q][1]-h/2)));
+          gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+          gl.readPixels(px,py,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);
+          var mx=0; for(var i=0;i<a.length;i+=4){ if(a[i]>mx)mx=a[i]; if(a[i+1]>mx)mx=a[i+1]; if(a[i+2]>mx)mx=a[i+2]; }
+          out.push(mx);
+        }
+        return out;
+      }catch(e){ return null; }
+    },
     probe:function(){
       try{
         var w=16,h=16,a=new Uint8Array(w*h*4);
@@ -1076,15 +1095,17 @@ function makeFB(){
   return FB;
 }
 FB = VX ? null : makeFB();
-function dropScene(){
-  if(sceneDead) return;
-  sceneDead=true; probed=true;
+function dropScene(why){
+  if(sceneDead || GLFORCE===1) return;
+  sceneDead=true;
+  window.__vxPath='2d'; window.__vxWhy=why||'blank';
+  try{ console.log('[vortex] 2d fallback: '+(why||'blank')); }catch(e){}
   try{ window.__vx=null; }catch(e){}
   VX=null;
   FB=makeFB();
   document.body.classList.add('novx');
 }
-window.__onVXLost=dropScene;
+window.__onVXLost=function(){ dropScene('context-lost'); };
 
 /* ================================================================
    camera choreography
@@ -1214,10 +1235,15 @@ function frame(now){
     var lightAmt=(0.10+energy*0.26)*(introDone?1.0:1.5);
     cam.en=energy; cam.tx=cur.tx; cam.tz=cur.tz;
     VX.draw(cam,flash,lightAmt,expo);
-    if(!probed && introT>0.9){
-      probed=true;
-      var lum=VX.probe();
-      if(lum>=0 && lum<6){ dropScene(); }
+    frameNo++;
+    if(GLFORCE!==1 && !sceneDead && introT>0.7 && (frameNo%(sawLight?60:20)===0)){
+      var pr=VX.probe3();
+      if(pr){
+        var mx=0; for(var q=0;q<pr.length;q++){ if(pr[q]>mx) mx=pr[q]; }
+        window.__vxLum=mx;
+        if(mx<4){ if(!darkSince) darkSince=now; else if(now-darkSince>1500) dropScene('blank'); }
+        else { darkSince=0; sawLight=true; }
+      }
     }
   } else if(FB){
     FB.draw(now,energy);
@@ -1263,7 +1289,7 @@ function skipIntro(){
    page UI (same behaviour as the approved page)
    ================================================================ */
 var wm=document.getElementById('wm');
-var heroShown=false, probed=false, sceneDead=false;
+var heroShown=false, probed=false, sceneDead=false, frameNo=0, darkSince=0, sawLight=false;
 function forceWm(){
   var sp=wm.querySelectorAll('span');
   for(var i=0;i<sp.length;i++){ sp[i].style.transition='none'; sp[i].style.transform='none'; sp[i].style.opacity='1'; }
@@ -1452,11 +1478,9 @@ function boot(){
   if(FF || reduce || !VX){ introT=INTRO_END; introDone=true; heroIn(); }
   setTimeout(forceWm,2600);
   setTimeout(function(){
-    if(sceneDead||probed) return;
-    probed=true;
-    var lum=(VX&&VX.probe)?VX.probe():-1;
-    if(lum>=0 && lum<6) dropScene();
-  },2200);
+    if(!sceneDead && VX && frameNo<3) dropScene('no-frames');
+  },3000);
+  try{ console.log('[vortex] path='+window.__vxPath+' why='+window.__vxWhy+' np='+(VX?VX.NP:0)); }catch(e){}
   lastT=performance.now();
   raf=requestAnimationFrame(frame);
   onScrollUI();
