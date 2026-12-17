@@ -2477,11 +2477,7 @@ html.hw-charge #scene canvas{filter:saturate(1.32) brightness(1.06) contrast(1.0
   var cv=document.createElement('canvas'), g=null, dots=null, W=0, H=0, built=false;
   var heroSec=document.querySelector('#top')||document.querySelector('.hero');
   var wmEl=document.getElementById('wm');
-  /* the vortex engine costs nothing while the hero is off screen: section 08
-     draws its own opaque canvas on top of it. */
-  if(window.__vxPause && heroSec && 'IntersectionObserver' in window){
-    new IntersectionObserver(function(es){ window.__vxPause(!es[0].isIntersecting); },{threshold:0.01}).observe(heroSec);
-  }
+  var loadSec=document.getElementById('load');
   window.__boost=0; window.__HW=HW;
   function build(){
     if(built) return true;
@@ -2597,6 +2593,12 @@ html.hw-charge #scene canvas{filter:saturate(1.32) brightness(1.06) contrast(1.0
     if(reduced){ if(HW.state!=='idle'){ HW.state='idle'; HW.p=0; draw(0); if(window.__vx) window.__vx.setMorph(0);} return; }
     var onHero=true;
     if(heroSec){ var r=heroSec.getBoundingClientRect(); onHero=r.bottom>80 && r.top<innerHeight; }
+    /* the vortex canvas is fixed: it keeps turning behind every section, so the
+       engine only stops when #load covers the whole viewport with its own opaque
+       canvas. any sliver of the vortex showing means it runs. */
+    var covered=false;
+    if(loadSec){ var lr=loadSec.getBoundingClientRect(); covered=(lr.top<=8 && lr.bottom>=innerHeight-8); }
+    if(window.__vxPause) window.__vxPause(covered);
     /* word-first: the page rests on the wordmark; a hold (or a scroll) turns
        it into the vortex, and the next hold brings the letters back. */
     if(HW.state==='word' && scrollY>innerHeight*0.20){ HW.state='toVortex'; HW.t0=now; }
