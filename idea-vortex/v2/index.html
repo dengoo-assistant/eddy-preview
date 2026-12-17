@@ -1904,9 +1904,10 @@ html.vcur-on.vcur-native,html.vcur-on.vcur-native *{cursor:auto!important}
    ?cursor=0 turns both off. window.__vcur=false too.
    ================================================================ */
 (function(){
-  var mode='grains';
+  /* off unless asked for: ?cursor=1 (or ?cursor=grains) */
   var m=/[?&]cursor=([a-z0-9]+)/.exec(location.search);
-  if(m) mode=m[1];
+  var mode=m?m[1]:'off';
+  if(mode==='1') mode='grains';
   if(mode==='0'||mode==='off') return;
   var still=false;
   try{ still=matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
