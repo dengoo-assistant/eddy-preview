@@ -894,6 +894,91 @@ function VXfactory(){
   function setOrbit(a,b,c){ OBX=a;OBY=b;OBZ=c; }
   function setWord(tx,ty,tz,dot,del){ WTX=tx;WTY=ty;WTZ=tz;WDOT=dot;WDEL=del; }
   function setMorph(p){ wProg=p; }
+
+  /* ---- scroll shapes: one target per section, particles travel between them ---- */
+  var KTX=null,KTY=null,KTZ=null,KDEL=null,KARC=null,FX=null,FY=null,FZ=null,shProg=0,shName='';
+  function fib(n){ var d=[],ga=Math.PI*(3-Math.sqrt(5));
+    for(var i=0;i<n;i++){ var y=1-(i/(n-1))*2, r=Math.sqrt(Math.max(0,1-y*y)), th=ga*i;
+      d.push([Math.cos(th)*r,y,Math.sin(th)*r]); } return d; }
+  var TREE_D=fib(7);
+  function buildShape(name){
+    var S=(innerWidth<900?3.1:4.3), CY=VX_CY;
+    KTX=new Float32Array(NP);KTY=new Float32Array(NP);KTZ=new Float32Array(NP);
+    for(var i=0;i<NP;i++){
+      var x=0,y=0,z=0;
+      if(name==='cube'){
+        /* one solid block: a dense shell with the twelve edges hardened */
+        var f=i%6, u=Math.random()*2-1, v=Math.random()*2-1;
+        if(Math.random()<0.42){ if(Math.random()<0.5) u=(u<0?-1:1); else v=(v<0?-1:1); }
+        var a=S*0.98;
+        if(f===0){x=a;y=u*a;z=v*a;} else if(f===1){x=-a;y=u*a;z=v*a;}
+        else if(f===2){x=u*a;y=a;z=v*a;} else if(f===3){x=u*a;y=-a;z=v*a;}
+        else if(f===4){x=u*a;y=v*a;z=a;} else {x=u*a;y=v*a;z=-a;}
+        var th=(Math.random()-0.5)*0.10*S;
+        if(f===0||f===1) x+=th; else if(f===2||f===3) y+=th; else z+=th;
+      } else if(name==='tree'){
+        /* one core, seven branches, two levels, nodes where they fork */
+        var b=i%7, d=TREE_D[b];
+        var L=S*1.02, k=Math.random();
+        if(k<0.46){
+          var t=Math.pow(Math.random(),0.85);
+          x=d[0]*L*t; y=d[1]*L*t; z=d[2]*L*t;
+          var j=0.045*S*(1-t*0.6);
+          x+=(Math.random()-0.5)*j; y+=(Math.random()-0.5)*j; z+=(Math.random()-0.5)*j;
+        } else if(k<0.84){
+          var e=TREE_D[(b+3)%7], m=[d[0]+e[0]*0.9,d[1]+e[1]*0.9,d[2]+e[2]*0.9];
+          var ml=Math.sqrt(m[0]*m[0]+m[1]*m[1]+m[2]*m[2])||1;
+          m[0]/=ml;m[1]/=ml;m[2]/=ml;
+          var t2=Math.pow(Math.random(),0.8), o=0.44;
+          x=d[0]*L*0.98+m[0]*L*o*t2; y=d[1]*L*0.98+m[1]*L*o*t2; z=d[2]*L*0.98+m[2]*L*o*t2;
+          var j2=0.030*S;
+          x+=(Math.random()-0.5)*j2; y+=(Math.random()-0.5)*j2; z+=(Math.random()-0.5)*j2;
+        } else {
+          var q=Math.random()<0.5?d:[d[0]*1.4,d[1]*1.4,d[2]*1.4];
+          var nr=0.075*S;
+          x=q[0]*L+nr*(Math.random()-0.5)*2; y=q[1]*L+nr*(Math.random()-0.5)*2; z=q[2]*L+nr*(Math.random()-0.5)*2;
+        }
+      } else if(name==='layers'){
+        /* four tilted sheets stacked, the top one smaller */
+        var li2=i%4, uu=Math.random()*2-1, vv=Math.random()*2-1;
+        var onEdge=Math.random()<0.62;
+        if(onEdge){ if(Math.random()<0.5) uu=(uu<0?-1:1); else vv=(vv<0?-1:1); }
+        var w=S*(0.98-li2*0.10), h=S*(0.62-li2*0.06);
+        var px2=uu*w, py2=vv*h, yy=-S*0.72+li2*(S*0.48);
+        var ang=-0.20+li2*0.02, ca2=Math.cos(ang), sa2=Math.sin(ang);
+        x=px2*ca2-py2*sa2; z=px2*sa2+py2*ca2; y=yy+py2*0.06;
+      } else if(name==='chain'){
+        /* a loop of links, each turned against the last */
+        var nL=9, li3=i%nL, ph=(Math.random()*6.2832);
+        var th2=(li3/nL)*6.2832, R=S*0.92;
+        var ccx2=Math.cos(th2)*R, ccz2=Math.sin(th2)*R;
+        var tx2=-Math.sin(th2), tz2=Math.cos(th2);
+        var rr=S*0.30;
+        var ux=tx2, uz=tz2, vx2=0, vy2=1;
+        var px3=Math.cos(ph)*rr, py3=Math.sin(ph)*rr;
+        x=ccx2+ux*px3+vx2*py3; z=ccz2+uz*px3+0*py3; y=py3*0.9;
+        x+=(Math.random()-0.5)*0.10*S; y+=(Math.random()-0.5)*0.10*S; z+=(Math.random()-0.5)*0.10*S;
+      } else { /* ring */
+        var gap=0.42, th3=gap+Math.random()*(6.2832-gap*2);
+        var rr2=S*0.20, R2=S*0.95, ph2=Math.random()*6.2832;
+        var rad=R2+Math.cos(ph2)*rr2;
+        x=Math.cos(th3)*rad; z=Math.sin(th3)*rad; y=Math.sin(ph2)*rr2*1.1;
+      }
+      KTX[i]=x; KTY[i]=CY+y; KTZ[i]=z;
+    }
+  }
+  function setShape(name){
+    if(!name||name===shName) return;
+    FX=new Float32Array(NP);FY=new Float32Array(NP);FZ=new Float32Array(NP);
+    for(var i=0;i<NP;i++){ FX[i]=px[i];FY[i]=py[i];FZ[i]=pz[i]; }
+    buildShape(name);
+    if(!KDEL||KDEL.length!==NP){ KDEL=new Float32Array(NP);KARC=new Float32Array(NP);
+      for(var j=0;j<NP;j++){ KDEL[j]=Math.random(); KARC[j]=(Math.random()-0.5)*2; } }
+    shName=name; shProg=0;
+  }
+  function clearShape(){ shName=''; }
+  function setShapeProg(p){ shProg=p; }
+
   var vx=new Float32Array(NP),vy=new Float32Array(NP),vz=new Float32Array(NP);
   var spd=new Float32Array(NP), lms=new Float32Array(NP), ph1=new Float32Array(NP), ph2=new Float32Array(NP);
   var lenm=new Float32Array(NP);
@@ -972,6 +1057,22 @@ function VXfactory(){
           h1x[i]=x;h1y[i]=y;h1z[i]=z; h2x[i]=x;h2y[i]=y;h2z[i]=z;
         }
       }
+      if(shProg>0.0005 && KTX && wProg<0.02){
+        var km=(shProg-KDEL[i]*0.30)/0.70; if(km<0)km=0; else if(km>1)km=1;
+        km=km*km*(3-2*km);
+        var bow=Math.sin(Math.PI*km)*KARC[i]*1.5;
+        x=FX[i]+(KTX[i]-FX[i])*km+bow;
+        y=FY[i]+(KTY[i]-FY[i])*km+bow*0.55;
+        z=FZ[i]+(KTZ[i]-FZ[i])*km+bow;
+        vx[i]*=0.55; vy[i]*=0.55; vz[i]*=0.55;
+        if(shProg>0.985){
+          var br=1.0+0.012*Math.sin(T*1.7+ph1[i]);
+          x=KTX[i]*br+(shName==='ring'?Math.cos(T*2.2)*0.10:0);
+          y=VX_CY+(KTY[i]-VX_CY)*br;
+          z=KTZ[i]*br;
+          vx[i]=0;vy[i]=0;vz[i]=0;
+        }
+      }
       if(SCA>0.002){
         x+=(ph1[i]*0.3183-1.0)*SCA*1.5;
         y+=(ph2[i]*0.3183-1.0)*SCA*1.1;
@@ -999,13 +1100,14 @@ function VXfactory(){
       var af=1.18-dist/46.0; if(af>1)af=1; else if(af<0.16)af=0.16;
       var wpx=(wK/dist)*(0.55+0.45*spd[i])*(1.0+0.30*en)*(1.0+0.22*BOS);
       var j=i*3;
-      var lm2=lenm[i]*(1.0+0.45*en)*(1.0+1.55*BOS)*(1.0-0.99*wProg);
+      var lm2=lenm[i]*(1.0+0.45*en)*(1.0+1.55*BOS)*(1.0-0.99*wProg)*(1.0-0.995*shProg);
       HEAD[j]=x; HEAD[j+1]=y; HEAD[j+2]=z;
       MID[j]=x+(h1x[i]-x)*lm2; MID[j+1]=y+(h1y[i]-y)*lm2; MID[j+2]=z+(h1z[i]-z)*lm2;
       TAIL[j]=x+(h2x[i]-x)*lm2*1.55; TAIL[j+1]=y+(h2y[i]-y)*lm2*1.55; TAIL[j+2]=z+(h2z[i]-z)*lm2*1.55;
       var th2=1.0-(y-YMIN)/(YMAX-YMIN);
       var limef=lms[i]*0.95 + (1.0-th2)*0.42 + lm*0.45 + (arm>0.72?0.22:0.0);
       if(wProg>0.001 && WDOT){ if(WDOT[i]) limef+=(1.0-limef)*wProg; else limef*=(1.0-wProg*0.94); }
+      if(shProg>0.001){ var lf2=lms[i]*0.88; limef=limef*(1.0-shProg)+lf2*shProg; }
       if(limef>1)limef=1;
       LM[i]=limef;
       var ef=(y-YMIN)/1.9; if(ef>1)ef=1; else if(ef<0)ef=0; ef=ef*ef*(3-2*ef);
@@ -1018,12 +1120,17 @@ function VXfactory(){
         var aW=12.0*AB*(0.85+0.15*spd[i])*(WDOT&&WDOT[i]?1.35:1.0);
         a=isFinite(aW)?aW:0.9;
       }
+      if(shProg>0.001){
+        /* a shape is not the vortex: it needs its own alpha, outside the vortex envelope */
+        var aS=(1.30+0.60*spd[i])*2.20*AB;
+        a=a*(1.0-shProg)+aS*shProg;
+      }
       AL[i]=a;
       if(!isFinite(AL[i])) AL[i]=0.9;
       if(wProg>0.001){
         var wpx2=wpx*(1.0-0.985*wProg);
         WD[i]=wpx2<0.46?0.46:(wpx2>8.5?8.5:wpx2);
-      } else { WD[i]=wpx<0.9?0.9:(wpx>8.5?8.5:wpx); }
+      } else { var wpx3=wpx*(1.0-0.42*shProg)+1.70*shProg; WD[i]=wpx3<0.9?0.9:(wpx3>8.5?8.5:wpx3); }
       HZB[i]=a*HZ0[i];
     }
   }
@@ -1160,7 +1267,7 @@ function VXfactory(){
       if(lu[0]<-0.4||lu[0]>1.4||lu[1]<-0.4||lu[1]>1.4){ lu[0]=0.5; lu[1]=0.55; }
       draw(cam,MD,flash,light,expo,lu);
     },
-    NP:NP, setWord:setWord, setOrbit:setOrbit, setMorph:setMorph, xs:function(){return px;}, ys:function(){return py;}, zs:function(){return pz;},
+    NP:NP, setWord:setWord, setOrbit:setOrbit, setMorph:setMorph, setShape:setShape, setShapeProg:setShapeProg, clearShape:clearShape, xs:function(){return px;}, ys:function(){return py;}, zs:function(){return pz;},
     probe3:function(){
       try{
         var w=32,h=32,a=new Uint8Array(w*h*4),out=[];
@@ -2461,6 +2568,7 @@ html.vcur-still #vcur i{animation:none}
 #wm{transition:opacity .26s linear}
 #scene canvas{transition:filter .18s linear,transform .18s linear}
 html.hw-charge #scene canvas{filter:saturate(1.32) brightness(1.06) contrast(1.06);transform:scale(1.03)}
+html.shaping #scene.dim{opacity:.66}
 </style>
 <script>
 /* ================================================================
@@ -2478,6 +2586,35 @@ html.hw-charge #scene canvas{filter:saturate(1.32) brightness(1.06) contrast(1.0
   var heroSec=document.querySelector('#top')||document.querySelector('.hero');
   var wmEl=document.getElementById('wm');
   var loadSec=document.getElementById('load');
+
+  /* ---- one shape per section, driven by scroll ---- */
+  var SHAPES=[['studio','cube'],['capabilities','tree'],['work','layers'],['process','chain'],['contact','ring']];
+  var shapeEls=SHAPES.map(function(s){ return [document.getElementById(s[0]),s[1]]; });
+  var curShape=null, shP=0;
+  function shapeTick(dt){
+    if(!window.__vx||!window.__vx.setShape) return;
+    var vh=innerHeight, mid=vh*0.5, best=null, bp=0;
+    for(var i=0;i<shapeEls.length;i++){
+      var el=shapeEls[i][0]; if(!el) continue;
+      var r=el.getBoundingClientRect();
+      if(r.height<10) continue;
+      var c=r.top+r.height*0.5;
+      var p=1-Math.min(1,Math.abs(c-mid)/(vh*0.85));
+      if(p>bp){ bp=p; best=shapeEls[i][1]; }
+    }
+    if(bp<0.06) best=null;
+    if(best!==curShape){
+      if(best){ window.__vx.setShape(best); shP=0; }
+      curShape=best;
+    }
+    var target=best?Math.min(1,bp*1.45):0;
+    shP+=(target-shP)*Math.min(1,dt*(target>shP?3.6:2.6));
+    if(shP<0.0015) shP=0;
+    window.__vx.setShapeProg(shP);
+    document.documentElement.classList.toggle('shaping', shP>0.30);
+    window.__sh={name:curShape||'',p:+shP.toFixed(2),bp:+bp.toFixed(2),tg:+target.toFixed(2),dt:+dt.toFixed(3)};
+  }
+
   window.__boost=0; window.__HW=HW;
   function build(){
     if(built) return true;
@@ -2596,9 +2733,11 @@ html.hw-charge #scene canvas{filter:saturate(1.32) brightness(1.06) contrast(1.0
     /* the vortex canvas is fixed: it keeps turning behind every section, so the
        engine only stops when #load covers the whole viewport with its own opaque
        canvas. any sliver of the vortex showing means it runs. */
+
     var covered=false;
     if(loadSec){ var lr=loadSec.getBoundingClientRect(); covered=(lr.top<=8 && lr.bottom>=innerHeight-8); }
     if(window.__vxPause) window.__vxPause(covered);
+    shapeTick(dt);
     /* word-first: the page rests on the wordmark; a hold (or a scroll) turns
        it into the vortex, and the next hold brings the letters back. */
     if(HW.state==='word' && scrollY>innerHeight*0.20){ HW.state='toVortex'; HW.t0=now; }
