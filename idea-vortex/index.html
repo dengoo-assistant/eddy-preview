@@ -1062,13 +1062,13 @@ if(!VX){
    ================================================================ */
 var sceneEl=document.getElementById('scene');
 var INTRO=[
-  {t:0.00, p:[0,9.5,15.5],   l:[0,1.8,0],   f:64, fl:0.00},
-  {t:0.45, p:[1.5,8.0,13.0], l:[0,1.7,0],   f:66, fl:0.00},
-  {t:1.25, p:[0.9,4.4,7.0],  l:[0,1.4,0],   f:76, fl:0.05},
-  {t:1.65, p:[0.30,0.8,2.2], l:[0,0.3,0],   f:90, fl:0.32},
-  {t:2.00, p:[0.08,-3.0,0.55],l:[0,4.0,0],  f:104,fl:0.95},
-  {t:2.35, p:[0,-0.4,7.5],   l:[0,1.2,0],   f:84, fl:0.25},
-  {t:2.90, p:[-2.2,3.2,20.5],l:[-2.2,1.30,0],f:62,fl:0.00}
+  {t:0.00, p:[0,9.5,15.5],   l:[0,1.8,0],   f:64, fl:0.00, m:1.00},
+  {t:0.45, p:[1.5,8.0,13.0], l:[0,1.7,0],   f:66, fl:0.00, m:1.05},
+  {t:1.25, p:[0.9,4.4,7.0],  l:[0,1.4,0],   f:76, fl:0.05, m:1.30},
+  {t:1.65, p:[0.30,0.8,2.2], l:[0,0.3,0],   f:90, fl:0.32, m:2.30},
+  {t:2.00, p:[0.08,-3.0,0.55],l:[0,4.0,0],  f:104,fl:0.95, m:2.80},
+  {t:2.35, p:[0,-0.4,7.5],   l:[0,1.2,0],   f:84, fl:0.25, m:1.70},
+  {t:2.90, p:[-2.2,3.2,20.5],l:[-2.2,1.30,0],f:62,fl:0.00, m:1.00}
 ];
 var INTRO_END=2.90;
 var introT=0, introDone=false, started=false;
@@ -1083,12 +1083,15 @@ function introCam(t){
   while(k<INTRO.length-2 && t>INTRO[k+1].t) k++;
   var a=INTRO[k], b=INTRO[k+1];
   var u=smooth(a.t,b.t,t);
-  var shake=(t>3.6&&t<5.4)?0.045*Math.sin(t*41.0)*(1-Math.abs(t-4.5)/0.9):0;
-  return {
-    cx:lerp(a.p[0],b.p[0],u), cy:lerp(a.p[1],b.p[1],u)+shake, cz:lerp(a.p[2],b.p[2],u),
-    lx:lerp(a.l[0],b.l[0],u), ly:lerp(a.l[1],b.l[1],u), lz:lerp(a.l[2],b.l[2],u),
-    fov:lerp(a.f,b.f,u), flash:lerp(a.fl,b.fl,u)
-  };
+  var cx=lerp(a.p[0],b.p[0],u), cy=lerp(a.p[1],b.p[1],u), cz=lerp(a.p[2],b.p[2],u);
+  var lx=lerp(a.l[0],b.l[0],u), ly=lerp(a.l[1],b.l[1],u), lz=lerp(a.l[2],b.l[2],u);
+  var fov=lerp(a.f,b.f,u), flash=lerp(a.fl,b.fl,u);
+  if(isM){
+    var m=lerp(a.m,b.m,u);
+    cx=lx+(cx-lx)*m; cy=ly+(cy-ly)*m; cz=lz+(cz-lz)*m;
+    flash*=0.55;
+  }
+  return {cx:cx,cy:cy,cz:cz,lx:lx,ly:ly,lz:lz,fov:fov,flash:flash};
 }
 
 var ptrTarget={x:0,y:0};
@@ -1400,7 +1403,7 @@ function boot(){
     skipEl.setAttribute('role','button');
     skipEl.setAttribute('tabindex','0');
     skipEl.textContent='skip the opening';
-    skipEl.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:120px;z-index:80;color:#0B0B0C;background:#C9FF3D;font-family:var(--mono);font-size:11px;letter-spacing:.20em;text-transform:uppercase;padding:14px 22px;border:0;cursor:pointer;transition:opacity .4s,transform .3s;box-shadow:0 0 40px rgba(201,255,61,.35)';
+    skipEl.style.cssText='position:fixed;left:50%;transform:translateX(-50%);'+(isM?'top:104px;':'bottom:120px;')+'z-index:80;color:#0B0B0C;background:#C9FF3D;font-family:var(--mono);font-size:11px;letter-spacing:.20em;text-transform:uppercase;padding:14px 22px;border:0;cursor:pointer;transition:opacity .4s,transform .3s;box-shadow:0 0 40px rgba(201,255,61,.35)';
     skipEl.addEventListener('click',function(){ introT=INTRO_END; introDone=true; heroIn(); if(skipEl)skipEl.style.opacity='0'; });
     skipEl.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ introT=INTRO_END; introDone=true; heroIn(); } });
     document.body.appendChild(skipEl);
