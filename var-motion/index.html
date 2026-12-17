@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eddy — motion variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0B0B0C;--paper:#F4F3EF;--lime:#C9FF3D}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:var(--paper);font-family:"Bricolage Grotesque",system-ui,sans-serif;padding:64px 48px 96px}
+  header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(244,243,239,.16);padding-bottom:20px;margin-bottom:48px;gap:24px;flex-wrap:wrap}
+  h1{font-size:clamp(32px,4vw,56px);margin:0;font-weight:700;letter-spacing:-.02em}
+  .mono{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,243,239,.55)}
+  ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+  li{border-top:1px solid rgba(244,243,239,.16)}
+  a{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:22px 0;text-decoration:none;color:inherit;align-items:baseline}
+  a:hover .n{color:var(--lime)}
+  .n{font-family:"JetBrains Mono",monospace;font-size:12px;color:rgba(244,243,239,.45)}
+  .t{display:block;font-size:21px;letter-spacing:-.01em;margin-bottom:6px}
+  .d{display:block;font-size:13.5px;line-height:1.5;color:rgba(244,243,239,.6);max-width:44ch}
+  footer{margin-top:56px;border-top:1px solid rgba(244,243,239,.16);padding-top:20px;color:rgba(244,243,239,.45);font-size:13px}
+  @media(max-width:760px){body{padding:40px 20px 64px}ul{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>motion</h1>
+  <div class="mono">eight directions / one axis each / base 3faa3b5</div>
+</header>
+<ul>
+  <li><a href="v01/"><span class="n">01</span><span><span class="t">scroll-driven</span><span class="d">Nothing moves on its own. Every value is a function of scroll position.</span></span></a></li>
+  <li><a href="v02/"><span class="n">02</span><span><span class="t">cursor</span><span class="d">A pointer that changes shape over text, links and work, with a trail and a magnetic pull.</span></span></a></li>
+  <li><a href="v03/"><span class="n">03</span><span><span class="t">pinned</span><span class="d">Capabilities hold still while the scroll advances the rows inside them.</span></span></a></li>
+  <li><a href="v04/"><span class="n">04</span><span><span class="t">resolve</span><span class="d">Headings come out of noise character by character, numbers count with the scroll.</span></span></a></li>
+  <li><a href="v05/"><span class="n">05</span><span><span class="t">cut</span><span class="d">Sections open behind a moving edge. Clipped layers, no fades.</span></span></a></li>
+  <li><a href="v06/"><span class="n">06</span><span><span class="t">vortex</span><span class="d">The current leans at the pointer, opens with scroll, spins with speed.</span></span></a></li>
+  <li><a href="v07/"><span class="n">07</span><span><span class="t">restraint</span><span class="d">Three moves in the whole page, and nothing else.</span></span></a></li>
+  <li><a href="v08/"><span class="n">08</span><span><span class="t">depth</span><span class="d">Three planes per section, each on its own speed.</span></span></a></li>
+</ul>
+<footer>Same content, same palette, same type as the approved page. Only the motion axis changes.</footer>
+</body>
+</html>
