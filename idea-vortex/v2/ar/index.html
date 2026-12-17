@@ -297,6 +297,33 @@ header .hmeta{display:flex;align-items:center;gap:0}
   font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#C9FF3D;
   background:rgba(0,0,0,.66);border:1px solid rgba(201,255,61,.35);padding:7px 11px;pointer-events:none;white-space:nowrap}
 
+/* ---------- 08 / note : the surface ---------- */
+.qsec{position:relative;min-height:88vh;padding:0;display:flex;flex-direction:column;justify-content:flex-start;
+  background:linear-gradient(180deg,rgba(11,11,12,0) 0%,rgba(11,11,12,.94) 14%,#0B0B0C 26%,#0B0B0C 100%);
+  overflow:hidden}
+.qsec .qhead{position:relative;z-index:3;padding:104px 40px 0}
+.qsec #wcv{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
+.qwrap{position:relative;z-index:2;flex:1;display:flex;align-items:flex-start;justify-content:flex-start;
+  padding:min(9vh,96px) 40px 0;pointer-events:none}
+.quote{max-width:min(1080px,88vw)}
+.quote .rule{width:64px;height:1px;background:var(--lime);margin-bottom:34px;opacity:.85}
+.quote p{font-family:var(--sans);font-weight:300;font-size:clamp(30px,4.1vw,62px);line-height:1.14;
+  letter-spacing:-.022em;color:var(--paper);text-wrap:balance}
+.quote p em{font-style:normal;color:var(--lime)}
+.quote .qmeta{margin-top:26px;color:var(--dim2);display:flex;gap:22px;align-items:center}
+.quote .qmeta .dot2{width:5px;height:5px;border-radius:50%;background:var(--lime);display:inline-block}
+[dir="rtl"] .qwrap{justify-content:flex-end;text-align:right}
+[dir="rtl"] .quote .rule{margin-left:auto}
+[dir="rtl"] .quote p{letter-spacing:0;line-height:1.42;font-weight:400}
+[dir="rtl"] .quote .qmeta{justify-content:flex-start;flex-direction:row-reverse}
+@media(max-width:900px){
+  .qsec{min-height:78vh}
+  .qsec .qhead{padding:76px 18px 0}
+  .qwrap{padding:7vh 18px 0}
+  .quote p{font-size:clamp(26px,7.6vw,40px);line-height:1.2}
+  [dir="rtl"] .quote p{line-height:1.5}
+}
+
 /* ---------- rtl ---------- */
 [dir="rtl"]{--sans:'IBM Plex Sans Arabic','Bricolage Grotesque',system-ui,sans-serif}
 [dir="rtl"] body{letter-spacing:0}
@@ -508,6 +535,19 @@ header .hmeta{display:flex;align-items:center;gap:0}
           أرسل فكرة خامًا، أو موعدًا نهائيًا، أو نظامًا قائمًا يحتاج أن يصمد. نرد على كل فكرة تصلنا.
         </div>
       </div>
+    </div>
+  </section>
+
+
+  <section class="sec qsec" id="note">
+    <canvas id="wcv" aria-hidden="true"></canvas>
+    <div class="qhead head mono"><span><span class="idx">08</span> / ملاحظة</span><span>سطح، مش سكون</span></div>
+    <div class="qwrap">
+      <blockquote class="quote" data-a>
+        <div class="rule"></div>
+        <p>السطح هادي، لأن الشغل اللي تحته مش هادي.</p>
+        <div class="qmeta mono"><span class="dot2"></span><span>eddy</span><span>القاهرة</span></div>
+      </blockquote>
     </div>
   </section>
 
@@ -1513,7 +1553,7 @@ requestAnimationFrame(marquee);
 
 /* section state -> vortex staging */
 var secs=[].slice.call(document.querySelectorAll('section.sec'));
-var labels=['الاستوديو','القدرات','الأعمال','طريقة العمل','الأدوات','لماذا eddy','التواصل'];
+var labels=['الاستوديو','القدرات','الأعمال','طريقة العمل','الأدوات','لماذا eddy','التواصل','ملاحظة'];
 var hdr=document.getElementById('hdr');
 var secind=document.getElementById('secind');
 var progEl=document.getElementById('prog');
@@ -1649,6 +1689,176 @@ addEventListener('visibilitychange',function(){
 });
 })();
 
+
+/* ================================================================
+   08 / note : a perspective mesh of light, not a vortex.
+   canvas 2d, one plane, a swell under the pointer. runs only in view.
+   ================================================================ */
+(function(){
+  var sec=document.getElementById('note'); if(!sec) return;
+  var cv=document.getElementById('wcv'); if(!cv) return;
+  var cx=cv.getContext('2d'); if(!cx) return;
+
+  var reduce=false; try{ reduce=matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
+  var DPR=Math.min(1.5,window.devicePixelRatio||1);
+  var isM=innerWidth<760;
+  var COLS=isM?20:34, ROWS=isM?15:26;
+  var X0=-20, X1=20, Z0=-42, Z1=4.0;
+  var cam={x:0,y:3.15,z:6.1, lx:0,ly:-0.35,lz:-4.2, fov:60};
+  var W=1,H=1, running=false, raf=0, t0=0;
+
+  function size(){
+    var r=sec.getBoundingClientRect();
+    W=Math.max(2,Math.round(r.width)); H=Math.max(2,Math.round(r.height));
+    cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+    cx.setTransform(DPR,0,0,DPR,0,0);
+  }
+
+  /* camera basis: right = fwd x worldUp, up = right x fwd  (the right way round) */
+  function basis(){
+    var fx=cam.lx-cam.x, fy=cam.ly-cam.y, fz=cam.lz-cam.z;
+    var fl=Math.sqrt(fx*fx+fy*fy+fz*fz)||1; fx/=fl; fy/=fl; fz/=fl;
+    var rx=-fz, ry=0, rz=fx, rl=Math.sqrt(rx*rx+rz*rz)||1; rx/=rl; rz/=rl;
+    return {fx:fx,fy:fy,fz:fz,rx:rx,ry:ry,rz:rz,
+            ux:ry*fz-rz*fy, uy:rz*fx-rx*fz, uz:rx*fy-ry*fx};
+  }
+  function proj(p,b){
+    var vx=p[0]-cam.x, vy=p[1]-cam.y, vz=p[2]-cam.z;
+    var xv=vx*b.rx+vy*b.ry+vz*b.rz;
+    var yv=vx*b.ux+vy*b.uy+vz*b.uz;
+    var zv=-(vx*b.fx+vy*b.fy+vz*b.fz);
+    if(zv>-0.05) return null;
+    var f=1/Math.tan(cam.fov*Math.PI/360), asp=W/H;
+    return [ (xv*f/asp/(-zv)*0.5+0.5)*W, (1-(yv*f/(-zv)*0.5+0.5))*H, zv ];
+  }
+  /* the pixel under the pointer, on the water plane y=0 */
+  function pixelToPlane(px,py,b){
+    var ndx=(px/W)*2-1, ndy=-((py/H)*2-1);
+    var f=Math.tan(cam.fov*Math.PI/360), asp=W/H;
+    var dx=b.fx+b.rx*ndx*f*asp+b.ux*ndy*f;
+    var dy=b.fy+b.ry*ndx*f*asp+b.uy*ndy*f;
+    var dz=b.fz+b.rz*ndx*f*asp+b.uz*ndy*f;
+    if(Math.abs(dy)<1e-5) return null;
+    var t=(0-cam.y)/dy; if(t<=0) return null;
+    return [cam.x+dx*t, 0, cam.z+dz*t];
+  }
+
+  var ptr={x:0,z:0,on:false,amp:0,tx:0,tz:0, px:0,py:0};
+  function move(e){
+    var r=cv.getBoundingClientRect();
+    ptr.px=e.clientX-r.left; ptr.py=e.clientY-r.top;
+    var b=basis(), p=pixelToPlane(ptr.px,ptr.py,b);
+    if(p){ ptr.tx=p[0]; ptr.tz=p[2]; ptr.on=true; }
+  }
+  sec.addEventListener('pointermove',move,{passive:true});
+  sec.addEventListener('pointerdown',move,{passive:true});
+  sec.addEventListener('pointerleave',function(){ ptr.on=false; },{passive:true});
+
+  function wave(x,z,t){
+    var h=0.40*Math.sin(0.42*x+0.85*t)*Math.cos(0.26*z-0.62*t)
+         +0.19*Math.sin(0.60*z+1.25*t+0.33*x)
+         +0.11*Math.cos(0.88*x-0.47*z+1.05*t);
+    if(ptr.on){
+      var dx=x-ptr.x, dz=z-ptr.z, d2=dx*dx+dz*dz;
+      h+=ptr.amp*1.15*Math.exp(-d2/4.6) - ptr.amp*0.22*Math.exp(-d2/26.0);
+    }
+    return h;
+  }
+
+  var last=0;
+  function frame(now){
+    if(!running) return;
+    raf=requestAnimationFrame(frame);
+    var t=reduce?0:(now-t0)*0.001;
+    var rawDt=last?Math.min(0.25,(now-last)*0.001):0.016;
+    var dt=Math.min(0.05,rawDt); last=now;
+
+    /* the swell follows the pointer with a short lag and fades when it leaves */
+    var k=1-Math.exp(-rawDt*9);
+    ptr.x+=(ptr.tx-ptr.x)*k; ptr.z+=(ptr.tz-ptr.z)*k;
+    var target=ptr.on?1:0;
+    ptr.amp+=(target-ptr.amp)*(1-Math.exp(-rawDt*(target?5.5:1.6)));
+
+    var b=basis();
+    cx.clearRect(0,0,W,H);
+    cx.lineCap='round';
+
+    var zr=Z0, zstep=(Z1-Z0)/ROWS, xstep=(X1-X0)/COLS;
+    var pts=new Array(COLS+1), crests=[];
+    var i,r,c;
+    for(r=0;r<=ROWS;r++){
+      var z=Z0+(Z1-Z0)*(1-Math.pow(1-r/ROWS,1.7));
+      var ok=true;
+      for(c=0;c<=COLS;c++){
+        var x=X0+c*xstep;
+        var p=proj([x,wave(x,z,t),z],b);
+        pts[c]=p; if(!p) ok=false;
+      }
+      if(!ok) continue;
+      var mid=pts[Math.floor((COLS+1)/2)];
+      var fog=Math.max(0.05,Math.min(1,(46-mid[2])/46));
+      cx.beginPath();
+      cx.moveTo(pts[0][0],pts[0][1]);
+      for(c=1;c<=COLS;c++) cx.lineTo(pts[c][0],pts[c][1]);
+      cx.strokeStyle='rgba(244,243,239,'+(0.13*fog+0.02).toFixed(3)+')';
+      cx.lineWidth=1;
+      cx.stroke();
+      /* the crests catch the light */
+      for(c=0;c<COLS;c++){
+        var h=wave(X0+c*xstep+xstep*0.5,z,t);
+        if(h>0.46 && pts[c] && pts[c+1]) crests.push([pts[c],pts[c+1],fog,h]);
+      }
+    }
+    /* depth lines, every other column */
+    for(c=0;c<=COLS;c+=2){
+      var x2=X0+c*xstep, started=false;
+      cx.beginPath();
+      for(r=0;r<=ROWS;r++){
+        var zz=Z0+(Z1-Z0)*(1-Math.pow(1-r/ROWS,1.7));
+        var p2=proj([x2,wave(x2,zz,t),zz],b);
+        if(!p2){ started=false; continue; }
+        if(!started){ cx.moveTo(p2[0],p2[1]); started=true; } else cx.lineTo(p2[0],p2[1]);
+      }
+      cx.strokeStyle='rgba(244,243,239,0.06)';
+      cx.lineWidth=1;
+      cx.stroke();
+    }
+    /* crest highlights */
+    cx.globalCompositeOperation='lighter';
+    for(i=0;i<crests.length;i++){
+      var s=crests[i], a=Math.min(0.5,0.10+ (s[3]-0.42)*0.55)*s[2];
+      cx.beginPath(); cx.moveTo(s[0][0],s[0][1]); cx.lineTo(s[1][0],s[1][1]);
+      cx.strokeStyle='rgba(201,255,61,'+a.toFixed(3)+')';
+      cx.lineWidth=1.1;
+      cx.stroke();
+    }
+    /* the light under the pointer */
+    if(ptr.amp>0.01){
+      var wp=proj([ptr.x,0.02,ptr.z],b);
+      if(wp){
+        var rad=Math.max(90,W*0.12);
+        var g=cx.createRadialGradient(wp[0],wp[1],0,wp[0],wp[1],rad);
+        g.addColorStop(0,'rgba(201,255,61,'+(0.16*ptr.amp).toFixed(3)+')');
+        g.addColorStop(1,'rgba(201,255,61,0)');
+        cx.fillStyle=g; cx.beginPath(); cx.arc(wp[0],wp[1],rad,0,6.2832); cx.fill();
+        window.__wptr={cursor:[ptr.px,ptr.py],reaction:[wp[0],wp[1]],
+                       offset:Math.sqrt(Math.pow(wp[0]-ptr.px,2)+Math.pow(wp[1]-ptr.py,2))};
+      }
+    } else { window.__wptr=null; }
+    cx.globalCompositeOperation='source-over';
+  }
+
+  function start(){ if(running) return; running=true; last=0; t0=performance.now(); raf=requestAnimationFrame(frame); }
+  function stop(){ running=false; if(raf) cancelAnimationFrame(raf); raf=0; }
+
+  size();
+  addEventListener('resize',function(){ size(); },{passive:true});
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      for(var i=0;i<es.length;i++){ if(es[i].isIntersecting) start(); else stop(); }
+    },{rootMargin:'120px'}).observe(sec);
+  } else start();
+})();
 
 /* ================================================================
    language switch (v2): the choice is remembered across visits
