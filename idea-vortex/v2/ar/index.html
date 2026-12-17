@@ -2093,7 +2093,6 @@ html.vcur-still #vcur i{animation:none}
 #wm{transition:opacity .26s linear}
 #scene canvas{transition:filter .18s linear,transform .18s linear}
 html.hw-charge #scene canvas{filter:saturate(1.22) brightness(1.09) contrast(1.03);transform:scale(1.02)}
-html.hw-word #scene canvas{filter:brightness(0.40) saturate(0.70)}
 </style>
 <script>
 /* ================================================================
@@ -2209,7 +2208,6 @@ html.hw-word #scene canvas{filter:brightness(0.40) saturate(0.70)}
     HW.boost+=(bt-HW.boost)*(bt>HW.boost?Math.min(1,dt*6):Math.min(1,dt*4));
     window.__boost=HW.boost*0.30;
     document.documentElement.classList.toggle('hw-charge', HW.boost>0.03);
-    document.documentElement.classList.toggle('hw-word', HW.p>0.05);
     if(reduced){ if(HW.state!=='idle'){ HW.state='idle'; HW.p=0; draw(0); if(window.__vx) window.__vx.setMorph(0);} return; }
     var onHero=true;
     if(heroSec){ var r=heroSec.getBoundingClientRect(); onHero=r.bottom>80 && r.top<innerHeight; }
@@ -2218,7 +2216,7 @@ html.hw-word #scene canvas{filter:brightness(0.40) saturate(0.70)}
     }
     /* word-first: the page rests on the wordmark; a hold (or a scroll) turns
        it into the vortex, and the next hold brings the letters back. */
-    if(HW.state==='word' && scrollY>innerHeight*0.25){ HW.state='toVortex'; HW.t0=now; }
+    if(HW.state==='word' && scrollY>innerHeight*0.20){ HW.state='toVortex'; HW.t0=now; }
     if(!window.PW || !window.PW.built){
       if(HW.t0===0 && now-HW.lastEnd>5200){ if(window.pwBuild&&window.pwBuild()){ HW.state='toWord'; HW.t0=now; HW.p=0; } }
     }
