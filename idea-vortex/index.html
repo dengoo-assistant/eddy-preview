@@ -1011,14 +1011,19 @@ function VXfactory(){
       try{
         var w=32,h=32,a=new Uint8Array(w*h*4),out=[];
         var pts=[[0.50,0.50],[0.50,0.26],[0.50,0.74],[0.30,0.38],[0.70,0.38]];
+        function mxOf(){ var m=0; for(var i=0;i<a.length;i+=4){ if(a[i]>m)m=a[i]; if(a[i+1]>m)m=a[i+1]; if(a[i+2]>m)m=a[i+2]; } return m; }
         for(var q=0;q<pts.length;q++){
           var px=Math.max(0,Math.min(TW-w,Math.floor(TW*pts[q][0]-w/2)));
           var py=Math.max(0,Math.min(TH-h,Math.floor(TH*pts[q][1]-h/2)));
+          gl.bindFramebuffer(gl.FRAMEBUFFER,fbA.fb);
+          gl.readPixels(px,py,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);
+          var m1=mxOf();
           gl.bindFramebuffer(gl.FRAMEBUFFER,null);
           gl.readPixels(px,py,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);
-          var mx=0; for(var i=0;i<a.length;i+=4){ if(a[i]>mx)mx=a[i]; if(a[i+1]>mx)mx=a[i+1]; if(a[i+2]>mx)mx=a[i+2]; }
-          out.push(mx);
+          var m2=mxOf();
+          out.push(m1>m2?m1:m2);
         }
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);
         return out;
       }catch(e){ return null; }
     },
