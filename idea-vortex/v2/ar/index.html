@@ -917,12 +917,13 @@ function VXfactory(){
 
   /* ---- scroll shapes: one target per section, particles travel between them ---- */
   var KTX=null,KTY=null,KTZ=null,KDEL=null,KARC=null,FX=null,FY=null,FZ=null,shProg=0,shName='';
+  var SH_OFFX=-2.8;   /* the column the shape lives in */
   function fib(n){ var d=[],ga=Math.PI*(3-Math.sqrt(5));
     for(var i=0;i<n;i++){ var y=1-(i/(n-1))*2, r=Math.sqrt(Math.max(0,1-y*y)), th=ga*i;
       d.push([Math.cos(th)*r,y,Math.sin(th)*r]); } return d; }
   var TREE_D=fib(7);
   function buildShape(name){
-    var S=(innerWidth<900?3.1:4.3), CY=VX_CY;
+    var S=(innerWidth<900?2.5:3.4), CY=VX_CY;
     KTX=new Float32Array(NP);KTY=new Float32Array(NP);KTZ=new Float32Array(NP);
     for(var i=0;i<NP;i++){
       var x=0,y=0,z=0;
@@ -984,7 +985,7 @@ function VXfactory(){
         var rad=R2+Math.cos(ph2)*rr2;
         x=Math.cos(th3)*rad; z=Math.sin(th3)*rad; y=Math.sin(ph2)*rr2*1.1;
       }
-      KTX[i]=x; KTY[i]=CY+y; KTZ[i]=z;
+      KTX[i]=x+SH_OFFX; KTY[i]=CY+y; KTZ[i]=z;
     }
   }
   function setShape(name){
@@ -2590,7 +2591,16 @@ html.vcur-still #vcur i{animation:none}
 #wm{transition:opacity .26s linear}
 #scene canvas{transition:filter .18s linear,transform .18s linear}
 html.hw-charge #scene canvas{filter:saturate(1.32) brightness(1.06) contrast(1.06);transform:scale(1.03)}
-html.shaping #scene.dim{opacity:.66}
+@media(min-width:901px){
+  /* the shape gets its own column: sections 01-05 keep their text out of it */
+  html.shaping #scene.dim{opacity:.66}
+  #studio .studio{grid-template-columns:1fr}
+  #studio,#capabilities,#work,#process,#contact{padding-inline-end:33vw}
+}
+@media(max-width:900px){
+  /* no room for a column on a phone: the shape stays faint behind the text */
+  html.shaping #scene.dim{opacity:.14}
+}
 </style>
 <script>
 /* ================================================================
