@@ -1,5 +1,5 @@
 import { startContact } from './contact.js';
-import { startCursor } from './cursor.js';
+import { startCursor } from './cursor/logo.js';
 import { createHero } from './hero.js';
 import { startHoldAndMorph } from './hero/hold-and-morph.js';
 import { startLanguageSwitch } from './i18n.js';

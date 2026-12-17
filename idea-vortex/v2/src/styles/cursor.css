@@ -10,7 +10,7 @@
   font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#C9FF3D;
   background:rgba(0,0,0,.66);border:1px solid rgba(201,255,61,.35);padding:7px 11px;pointer-events:none;white-space:nowrap}
 
-html.vcur-on,html.vcur-on body,html.vcur-on a,html.vcur-on button{cursor:none}
+html.vcur-on,html.vcur-on *{cursor:none}
 html.vcur-on.vcur-native,html.vcur-on.vcur-native *{cursor:auto!important}
 #vcur{position:fixed;left:0;top:0;width:26px;height:26px;z-index:80;pointer-events:none;
   will-change:transform;opacity:0;transition:opacity .14s linear;contain:strict}
@@ -20,7 +20,7 @@ html.vcur-on.vcur-native,html.vcur-on.vcur-native *{cursor:auto!important}
   filter:brightness(0) invert(1);animation:vcurspin 5s linear infinite;will-change:transform}
 #vcur.lime i{filter:none}
 #vcur.link i{animation-duration:2.6s}
-#vcur b{position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-1px 0 0 -1px;border-radius:50%;
-  background:#C9FF3D;box-shadow:0 0 0 1px rgba(11,11,12,.55)}
+#vcur b{position:absolute;left:50%;top:50%;width:1px;height:1px;margin:-.5px 0 0 -.5px;border-radius:50%;
+  background:#fff}
 @keyframes vcurspin{to{transform:rotate(360deg)}}
 html.vcur-still #vcur i{animation:none}

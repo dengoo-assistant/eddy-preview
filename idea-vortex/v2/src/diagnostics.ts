@@ -18,7 +18,7 @@ interface LegacyDiagnostics {
   __ptr: PointerProbe;
   __ptrOn: number;
   __ptrW: Vec3;
-  __vcur: { x: number; y: number; on: boolean; link: boolean; native: boolean; mode: string };
+  __vcur: { x: number; y: number; on: boolean; link: boolean; native: boolean; mode: string } | false;
   __vx: { _dbg: { copy: (mode: number) => number } } | null;
   __vxErr: string;
   __vxFreeze: (value?: boolean) => void;
