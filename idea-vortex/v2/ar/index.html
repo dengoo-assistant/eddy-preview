@@ -1925,7 +1925,7 @@ addEventListener('visibilitychange',function(){
 </script>
 
 <style id="vcur-css">
-html.vcur-on,html.vcur-on body,html.vcur-on a,html.vcur-on button{cursor:none}
+html.vcur-on,html.vcur-on *{cursor:none}
 html.vcur-on.vcur-native,html.vcur-on.vcur-native *{cursor:auto!important}
 #vcur{position:fixed;left:0;top:0;width:26px;height:26px;z-index:80;pointer-events:none;
   will-change:transform;opacity:0;transition:opacity .14s linear;contain:strict}
@@ -1935,15 +1935,15 @@ html.vcur-on.vcur-native,html.vcur-on.vcur-native *{cursor:auto!important}
   filter:brightness(0) invert(1);animation:vcurspin 5s linear infinite;will-change:transform}
 #vcur.lime i{filter:none}
 #vcur.link i{animation-duration:2.6s}
-#vcur b{position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-1px 0 0 -1px;border-radius:50%;
-  background:#C9FF3D;box-shadow:0 0 0 1px rgba(11,11,12,.55)}
+#vcur b{position:absolute;left:50%;top:50%;width:1px;height:1px;margin:-.5px 0 0 -.5px;border-radius:50%;
+  background:#fff}
 @keyframes vcurspin{to{transform:rotate(360deg)}}
 html.vcur-still #vcur i{animation:none}
 </style>
 <script>
 (function(){
   var m=/[?&]cursor=([a-z0-9]+)/.exec(location.search);
-  var mode=m?m[1]:'1';
+  var mode=m?m[1]:'lime';
   if(mode==='0'||mode==='off') return;
   if(!matchMedia('(pointer:fine)').matches && (navigator.maxTouchPoints||0)>0) return;
   var reduced=false;
@@ -1956,7 +1956,6 @@ html.vcur-still #vcur i{animation:none}
   var dot=document.createElement('b');
   wrap.appendChild(glyph); wrap.appendChild(dot);
   document.body.appendChild(wrap);
-  var heroSec=document.querySelector('#top')||document.querySelector('.hero');
   var x=-100,y=-100,tx=-100,ty=-100,seen=false,native=false,link=false;
   function isNative(el){ return !!(el&&el.closest&&el.closest('input,textarea,select,[contenteditable="true"]')); }
   function isLink(el){ return !!(el&&el.closest&&el.closest('a,button,[role="button"],summary,label')); }
@@ -1967,17 +1966,26 @@ html.vcur-still #vcur i{animation:none}
     wrap.classList.toggle('link',link);
     document.documentElement.classList.toggle('vcur-native',native);
   },{passive:true});
-  document.addEventListener('mouseleave',function(){ seen=false; });
-  document.addEventListener('mouseenter',function(){ seen=true; });
-  function live(){
-    if(!seen||native) return false;
-    if(heroSec){ var r=heroSec.getBoundingClientRect(); return r.bottom>80 && r.top<innerHeight; }
-    return scrollY<innerHeight*0.92;
+  function leaveWindow(){
+    seen=false; native=false;
+    wrap.classList.remove('on');
+    document.documentElement.classList.remove('vcur-on','vcur-native');
   }
+  addEventListener('pointerout',function(e){ if(!e.relatedTarget) leaveWindow(); },{passive:true});
+  addEventListener('blur',leaveWindow);
+  addEventListener('scroll',function(){
+    if(!seen) return;
+    var target=document.elementFromPoint(tx,ty);
+    native=isNative(target); link=isLink(target);
+    wrap.classList.toggle('link',link);
+    document.documentElement.classList.toggle('vcur-native',native);
+  },{passive:true});
+  function live(){ return seen && !native; }
   var last=performance.now();
   function tick(now){
     requestAnimationFrame(tick);
     var dt=Math.min(0.05,(now-last)/1000); last=now;
+    if(window.__vcur===false){ leaveWindow(); return; }
     var on=live();
     wrap.classList.toggle('on',on);
     document.documentElement.classList.toggle('vcur-on',on);
