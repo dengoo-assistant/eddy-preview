@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eddy / var-surface</title>
+<style>
+:root{--ink:#0B0B0C;--paper:#F4F3EF;--lime:#C9FF3D;--dim:rgba(244,243,239,.52);--dim2:rgba(244,243,239,.34);--rule:rgba(244,243,239,.14);
+  --mono:'JetBrains Mono',ui-monospace,monospace;--sans:'Bricolage Grotesque',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--ink);color:var(--paper);font-family:var(--sans);padding:56px 40px 80px}
+.mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim2)}
+h1{font-size:clamp(34px,5vw,64px);line-height:1;letter-spacing:-.04em;font-weight:500;margin:22px 0 14px}
+h1 em{font-style:normal;font-weight:800}
+p.lede{color:var(--dim);max-width:62ch;line-height:1.6;font-size:15px}
+a.back{color:var(--lime);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.list{margin-top:46px;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:64px 220px 1fr 40px;gap:26px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--rule);
+  text-decoration:none;color:inherit;transition:background .4s,padding .4s}
+.row:hover{background:rgba(201,255,61,.05);padding-left:10px}
+.n{font-family:var(--mono);font-size:11px;color:var(--dim2);letter-spacing:.1em}
+.nm{font-size:clamp(20px,2.2vw,30px);letter-spacing:-.03em}
+.ds{color:var(--dim);font-size:14px;line-height:1.5}
+.go{color:var(--lime);text-align:right}
+.foot{margin-top:40px;color:var(--dim2);font-family:var(--mono);font-size:10.5px;letter-spacing:.12em}
+@media(max-width:760px){body{padding:34px 18px 60px}.row{grid-template-columns:44px 1fr;gap:8px 14px}.ds{grid-column:2}.go{display:none}}
+</style>
+</head>
+<body>
+<div class="mono">eddy / variants &middot; var-surface</div>
+<h1>Eight surface <em>directions.</em></h1>
+<p class="lede">Each build changes one dimension of the approved site: colour, texture, the shape of a section, or the light. Same copy, same motion, same structure otherwise. Open one at 1440 to compare.</p>
+<div class="list">
+  <a class="row" href="v01/"><span class="n">01</span><span class="nm">lime ground</span><span class="ds">Lime stops being an accent and becomes the ground. Ink becomes the type.</span><span class="go">&rarr;</span></a>
+  <a class="row" href="v02/"><span class="n">02</span><span class="nm">printed</span><span class="ds">Grain, paper fibre and a warm tint. The page reads as printed matter, not a screen.</span><span class="go">&rarr;</span></a>
+  <a class="row" href="v03/"><span class="n">03</span><span class="nm">work cards</span><span class="ds">Selected work becomes three large cards, each with a visual, instead of a text list.</span><span class="go">&rarr;</span></a>
+  <a class="row" href="v04/"><span class="n">04</span><span class="nm">why, compared</span><span class="ds">&ldquo;Why eddy&rdquo; becomes a visual comparison: three columns, icons, yes and no marks.</span><span class="go">&rarr;</span></a>
+  <a class="row" href="v05/"><span class="n">05</span><span class="nm">contact interface</span><span class="ds">The contact section becomes a full interface: a large form centred, studio data below.</span><span class="go">&rarr;</span></a>
+  <a class="row" href="v06/"><span class="n">06</span><span class="nm">footer</span><span class="ds">A footer that carries the site: sitemap columns, the Cairo clock, a legal line.</span><span class="go">&rarr;</span></a>
+  <a class="row" href="v07/"><span class="n">07</span><span class="nm">day version</span><span class="ds">Paper ground, ink type, lime kept for shapes. The same identity in daylight.</span><span class="go">&rarr;</span></a>
+  <a class="row" href="v08/"><span class="n">08</span><span class="nm">light</span><span class="ds">Lime light washing over the ink ground: gradients in the hero, the sections and the type.</span><span class="go">&rarr;</span></a>
+</div>
+<div class="foot">branch var-surface &middot; from main @ 3faa3b5 &middot; 8 builds</div>
+</body>
+</html>
