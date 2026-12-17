@@ -499,11 +499,11 @@ function finishPre(){
     document.body.classList.remove('lock');
     setTimeout(function(){ pre.style.display='none'; }, 900);
     boot();
-  }, 340);
+  }, 80);
 }
 Promise.race([
-  Promise.all([document.fonts?document.fonts.ready:Promise.resolve(), new Promise(function(r){setTimeout(r,500);})]),
-  new Promise(function(r){setTimeout(r,1100);})
+  Promise.all([document.fonts?document.fonts.ready:Promise.resolve(), new Promise(function(r){setTimeout(r,200);})]),
+  new Promise(function(r){setTimeout(r,500);})
 ]).then(finishPre);
 
 /* ================================================================
@@ -1057,14 +1057,14 @@ if(!VX){
 var sceneEl=document.getElementById('scene');
 var INTRO=[
   {t:0.00, p:[0,9.5,15.5],   l:[0,1.8,0],   f:64, fl:0.00},
-  {t:0.55, p:[1.5,8.0,13.0], l:[0,1.7,0],   f:66, fl:0.00},
-  {t:1.60, p:[0.9,4.4,7.0],  l:[0,1.4,0],   f:76, fl:0.05},
-  {t:2.15, p:[0.30,0.8,2.2], l:[0,0.3,0],   f:90, fl:0.32},
-  {t:2.60, p:[0.08,-3.0,0.55],l:[0,4.0,0],  f:104,fl:0.95},
-  {t:3.05, p:[0,-0.4,7.5],   l:[0,1.2,0],   f:84, fl:0.25},
-  {t:3.75, p:[-2.2,3.2,20.5],l:[-2.2,1.30,0],f:62,fl:0.00}
+  {t:0.45, p:[1.5,8.0,13.0], l:[0,1.7,0],   f:66, fl:0.00},
+  {t:1.25, p:[0.9,4.4,7.0],  l:[0,1.4,0],   f:76, fl:0.05},
+  {t:1.65, p:[0.30,0.8,2.2], l:[0,0.3,0],   f:90, fl:0.32},
+  {t:2.00, p:[0.08,-3.0,0.55],l:[0,4.0,0],  f:104,fl:0.95},
+  {t:2.35, p:[0,-0.4,7.5],   l:[0,1.2,0],   f:84, fl:0.25},
+  {t:2.90, p:[-2.2,3.2,20.5],l:[-2.2,1.30,0],f:62,fl:0.00}
 ];
-var INTRO_END=3.75;
+var INTRO_END=2.90;
 var introT=0, introDone=false, started=false;
 var energy=0.10, kick=0, pulse=0, pulseY=0;
 var T=0, lastT=performance.now(), raf=0;
@@ -1128,7 +1128,7 @@ function frame(now){
   var cam, flash=0, expo=1.0;
   if(!introDone){
     introT+=raw;
-    if(introT>=1.15 && !heroShown) heroIn();
+    if(introT>=0.85 && !heroShown) heroIn();
     if(introT>=INTRO_END) introDone=true;
     var ic=introCam(Math.min(introT,INTRO_END));
     cam={cx:ic.cx,cy:ic.cy,cz:ic.cz,lx:ic.lx,ly:ic.ly,lz:ic.lz,fov:ic.fov,en:energy,tx:cur.tx,tz:cur.tz};
@@ -1389,12 +1389,12 @@ function boot(){
     skipEl.addEventListener('click',function(){ introT=INTRO_END; introDone=true; heroIn(); if(skipEl)skipEl.style.opacity='0'; });
     skipEl.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ introT=INTRO_END; introDone=true; heroIn(); } });
     document.body.appendChild(skipEl);
-    setTimeout(function(){ if(skipEl) skipEl.style.opacity='0'; },4200);
-    setTimeout(function(){ if(skipEl&&skipEl.parentNode) skipEl.parentNode.removeChild(skipEl); },5200);
+    setTimeout(function(){ if(skipEl) skipEl.style.opacity='0'; },3400);
+    setTimeout(function(){ if(skipEl&&skipEl.parentNode) skipEl.parentNode.removeChild(skipEl); },4400);
   }
   /* hard safety: content appears no matter what the render loop does */
-  setTimeout(function(){ if(!heroShown) heroIn(); },1400);
-  setTimeout(function(){ introT=INTRO_END; introDone=true; if(!heroShown) heroIn(); },5000);
+  setTimeout(function(){ if(!heroShown) heroIn(); },900);
+  setTimeout(function(){ introT=INTRO_END; introDone=true; if(!heroShown) heroIn(); },4200);
   if(FF || reduce || !VX){ introT=INTRO_END; introDone=true; heroIn(); }
   lastT=performance.now();
   raf=requestAnimationFrame(frame);
