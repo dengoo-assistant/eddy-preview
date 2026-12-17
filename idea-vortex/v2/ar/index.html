@@ -282,7 +282,6 @@ header .hmeta{display:flex;align-items:center;gap:0}
 .lang a:hover{color:var(--paper);background:rgba(244,243,239,.05)}
 .lang a.on{color:var(--ink);background:var(--lime)}
 .lang a+a{border-left:1px solid var(--rule)}
-@media(max-width:900px){header .hmeta #secind,header .hmeta .hzone{display:none}}
 [dir="rtl"] .lang{margin-left:0;margin-right:18px}
 [dir="rtl"] .lang a+a{border-left:0;border-right:1px solid var(--rule)}
 
@@ -888,9 +887,6 @@ function VXfactory(){
 
   /* ---- particles ---- */
   var px=new Float32Array(NP),py=new Float32Array(NP),pz=new Float32Array(NP);
-  var WTX=null,WTY=null,WTZ=null,WDOT=null,WDEL=null,wProg=0;
-  function setWord(tx,ty,tz,dot,del){ WTX=tx;WTY=ty;WTZ=tz;WDOT=dot;WDEL=del; }
-  function setMorph(p){ wProg=p; }
   var vx=new Float32Array(NP),vy=new Float32Array(NP),vz=new Float32Array(NP);
   var spd=new Float32Array(NP), lms=new Float32Array(NP), ph1=new Float32Array(NP), ph2=new Float32Array(NP);
   var lenm=new Float32Array(NP);
@@ -923,8 +919,6 @@ function VXfactory(){
   function frameState(){ return {camX:camX,camY:camY,camZ:camZ,lookX:lookX,lookY:lookY,lookZ:lookZ,fov:fov}; }
 
   function step(dt,T,en,lm,cam){
-    var hA=(typeof HW!=='undefined')?HW.hA:0;
-    en=en+hA*0.62;
     var OM=2.35*(1.0+en*1.9);
     var KR=3.1, VYv=1.15;
     var k=dt*6.0; if(k>1)k=1;
@@ -940,7 +934,6 @@ function VXfactory(){
         h1x[q]=px[q];h1y[q]=py[q];h1z[q]=pz[q];
       }
     }
-    if(!isFinite(en)) en=0;
     var cx0=cam.cx, cy0=cam.cy, cz0=cam.cz;
     for(var i=0;i<NP;i++){
       var x=px[i],y=py[i],z=pz[i];
@@ -948,7 +941,7 @@ function VXfactory(){
       var r0=r0At(y);
       var s2=r/(r0*1.55); if(s2>1)s2=1;
       var vt=OM*(0.55+0.45/(0.6+r*0.16))*spd[i];
-      var vr=(r0*(1.0+0.16*hA)-r)*KR;
+      var vr=(r0-r)*KR;
       var vyy=VYv*(0.95-1.72*s2);
       var n1=Math.sin(y*1.15+T*0.85+ph1[i]);
       var n2=Math.sin(x*0.7+z*0.55-T*0.6+ph2[i]);
@@ -961,17 +954,6 @@ function VXfactory(){
       var fy= vyy + n1*0.26;
       vx[i]+=(fx-vx[i])*k; vy[i]+=(fy-vy[i])*k; vz[i]+=(fz-vz[i])*k;
       x+=vx[i]*dt; y+=vy[i]*dt; z+=vz[i]*dt;
-      if(wProg>0.0005 && WTX){
-        var wm=(wProg-WDEL[i]*0.30)/0.70; if(wm<0)wm=0; else if(wm>1)wm=1;
-        wm=wm*wm*(3-2*wm);
-        var wr=(wProg>0.995)?1:(1-Math.exp(-dt*9.5));
-        x+=(WTX[i]-x)*wr*wm; y+=(WTY[i]-y)*wr*wm; z+=(WTZ[i]-z)*wr*wm;
-        vx[i]*=0.72; vy[i]*=0.72; vz[i]*=0.72;
-        if(wProg>0.995){
-          x=WTX[i]; y=WTY[i]; z=WTZ[i]; vx[i]=0; vy[i]=0; vz[i]=0;
-          h1x[i]=x;h1y[i]=y;h1z[i]=z; h2x[i]=x;h2y[i]=y;h2z[i]=z;
-        }
-      }
       if(prOn){
         var dx=x-ppx,dy=y-ppy,dz=z-ppz;
         var sr=dx*PRT[0]+dy*PRT[1]+dz*PRT[2];      /* how far off the cursor, across the screen */
@@ -987,24 +969,19 @@ function VXfactory(){
           vx[i]*=0.88; vy[i]*=0.88; vz[i]*=0.88;
         }
       }
-      if(!isFinite(x)||!isFinite(y)||!isFinite(z)||y<YMIN-0.4 || y>YMAX+0.6 || (x*x+z*z)>1400){ spawn(i,false); x=px[i];y=py[i];z=pz[i]; }
+      if(y<YMIN-0.4 || y>YMAX+0.6 || (x*x+z*z)>1400){ spawn(i,false); x=px[i];y=py[i];z=pz[i]; }
       px[i]=x;py[i]=y;pz[i]=z;
       var ax=x-cx0, ay=y-cy0, az=z-cz0;
       var dist=Math.sqrt(ax*ax+ay*ay+az*az)+1e-3;
       var af=1.18-dist/46.0; if(af>1)af=1; else if(af<0.16)af=0.16;
       var wpx=(wK/dist)*(0.55+0.45*spd[i])*(1.0+0.30*en);
       var j=i*3;
-      var lm2=lenm[i]*(1.0+0.45*en)*(1.0-0.72*wProg);
+      var lm2=lenm[i]*(1.0+0.45*en);
       HEAD[j]=x; HEAD[j+1]=y; HEAD[j+2]=z;
       MID[j]=x+(h1x[i]-x)*lm2; MID[j+1]=y+(h1y[i]-y)*lm2; MID[j+2]=z+(h1z[i]-z)*lm2;
       TAIL[j]=x+(h2x[i]-x)*lm2*1.55; TAIL[j+1]=y+(h2y[i]-y)*lm2*1.55; TAIL[j+2]=z+(h2z[i]-z)*lm2*1.55;
       var th2=1.0-(y-YMIN)/(YMAX-YMIN);
       var limef=lms[i]*0.95 + (1.0-th2)*0.42 + lm*0.45 + (arm>0.72?0.22:0.0);
-      limef+=hA*0.50*(1.0-wProg);
-      if(wProg>0.001 && WDOT){
-        if(WDOT[i]) limef+=(1.0-limef)*wProg;
-        else limef*=(1.0-wProg*0.90);
-      }
       if(limef>1)limef=1;
       LM[i]=limef;
       var ef=(y-YMIN)/1.9; if(ef>1)ef=1; else if(ef<0)ef=0; ef=ef*ef*(3-2*ef);
@@ -1013,16 +990,9 @@ function VXfactory(){
       var rf=1.0-rr2*rr2;
       var arm=sp*0.5+0.5;
       var a=1.45*AB*af*(0.20+0.16*spd[i])*(0.45+0.85*th2)*ef*tf*rf*(0.14+1.45*arm*arm*arm)*(0.80+0.40*(r0/RMAX));
-      if(wProg>0.001){
-        var aL=1.15*AB*(0.80+0.20*spd[i])*(0.70+0.30*(WDOT&&WDOT[i]?1:0));
-        a=(wProg>0.5)?aL:(isFinite(a)?(a*(1.0-wProg)+aL*wProg):aL);
-      }
-      AL[i]=a*(1.0+0.55*hA*(1.0-wProg*0.85));
-      if(!isFinite(AL[i])||AL[i]<0) AL[i]=0.6;
-      if(AL[i]>2.6) AL[i]=2.6;
-      var wpx2=wpx*(1.0-0.965*wProg);
-      WD[i]=wpx2<0.055?0.055:(wpx2>8.5?8.5:wpx2);
-      HZB[i]=a*HZ0[i]*(1.0-0.85*wProg);
+      AL[i]=a;
+      WD[i]=wpx<0.9?0.9:(wpx>8.5?8.5:wpx);
+      HZB[i]=a*HZ0[i];
     }
   }
 
@@ -1143,8 +1113,7 @@ function VXfactory(){
       persp(PJ,cam.fov*Math.PI/180,TW/TH,0.08,220);
       look(VW,cam.cx,cam.cy,cam.cz,cam.lx,cam.ly,cam.lz,0,1,0);
       mul(VP,PJ,VW);
-      var wsc=(1.0+0.09*cam.en)*(1.0-0.06*wProg);
-    model(MD,wsc,wsc,cam.tx*(1-wProg),cam.tz*(1-wProg));
+      model(MD,1.0+0.09*cam.en,1.0+0.05*cam.en,cam.tx,cam.tz);
       window.__VP=VP.slice?VP.slice(0):Array.prototype.slice.call(VP);
       window.__MD=Array.prototype.slice.call(MD);
       var wx=0,wy=-2.6,wz=0;
@@ -1156,7 +1125,7 @@ function VXfactory(){
       if(lu[0]<-0.4||lu[0]>1.4||lu[1]<-0.4||lu[1]>1.4){ lu[0]=0.5; lu[1]=0.55; }
       draw(cam,MD,flash,light,expo,lu);
     },
-    NP:NP, setWord:setWord, setMorph:setMorph, xs:function(){return px;},
+    NP:NP,
     probe3:function(){
       try{
         var w=32,h=32,a=new Uint8Array(w*h*4),out=[];
@@ -1187,9 +1156,6 @@ function VXfactory(){
       }catch(e){ return -1; }
     },
     _dbg:{
-      firstBad:function(){ for(var i=0;i<NP;i++){ if(!isFinite(px[i])||!isFinite(py[i])||!isFinite(pz[i])) return {i:i,px:px[i],py:py[i],pz:pz[i],vx:vx[i],vy:vy[i],vz:vz[i],wtx:WTX?WTX[i]:'n',wty:WTY?WTY[i]:'n',del:WDEL?WDEL[i]:'n',wp:wProg}; } return 'ok'; },
-      camr:function(){ return {y0:YMIN,y1:YMAX,rmax:RMAX,r0:r0At(0)}; },
-
       fbStatus:function(){ gl.bindFramebuffer(gl.FRAMEBUFFER,fbA.fb); var st=gl.checkFramebufferStatus(gl.FRAMEBUFFER); gl.bindFramebuffer(gl.FRAMEBUFFER,null); return st; },
       err:function(){ return gl.getError(); },
       info:function(){ return {tw:TW,th:TH,vp:Array.from(gl.getParameter(gl.VIEWPORT)),err:gl.getError()}; },
@@ -1333,269 +1299,6 @@ function sectionCam(dt){
   return {cx:camX2, cy:camY2, cz:camZ2, lx:tx, ly:ty, lz:tz, fov:62+cur.en*5, flash:0};
 }
 
-
-/* ================================================================
-   the vortex settles into the word, then back into the vortex.
-   the letters are sampled from the real wordmark, so the material
-   itself is what spells the name.
-   ================================================================ */
-var HW={state:'idle',p:0,t0:0,lastEnd:-1e9,cool:7000,lastMove:performance.now(),
-        built:false,scrubHot:false,interrupt:false,morphIn:1.10,hold:2.10,morphOut:1.20,
-        hA:0,charge:false,chargeT0:0,held:false,src:'auto'};
-var hwReduced=false; try{ hwReduced=matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
-var hwScrub={x:0,y:0,t:0,path:0};
-
-function hwBuildWord(cam){
-  if(HW.built || !VX) return;
-  var cw=1024, ch=460;
-  var c=document.createElement('canvas'); c.width=cw; c.height=ch;
-  var g=c.getContext('2d'); if(!g) return;
-  var FS=300;
-  g.font='800 '+FS+'px "Bricolage Grotesque", system-ui, sans-serif';
-  try{ g.letterSpacing='-'+(0.055*FS).toFixed(1)+'px'; }catch(e){}
-  g.textBaseline='alphabetic';
-  var tw=g.measureText('eddy').width;
-  var dotR=FS*0.105, gap=FS*0.055;
-  var total=tw+gap+dotR*2;
-  var x0=(cw-total)/2, y0=ch*0.70;
-  g.fillStyle='#fff';
-  g.fillText('eddy',x0,y0);
-  var dcx=x0+tw+gap+dotR, dcy=y0-dotR*0.55;
-  g.beginPath(); g.arc(dcx,dcy,dotR,0,6.2832); g.fill();
-  var img=g.getImageData(0,0,cw,ch).data;
-  var cand=[], candDot=[];
-  for(var y=0;y<ch;y+=2){
-    for(var x=0;x<cw;x+=2){
-      if(img[(y*cw+x)*4+3]>140){
-        cand.push(x+(Math.random()-0.5)*1.7, y+(Math.random()-0.5)*1.7);
-        candDot.push(((x-dcx)*(x-dcx)+(y-dcy)*(y-dcy)<=(dotR+2)*(dotR+2))?1:0);
-      }
-    }
-  }
-  var n=cand.length/2;
-  if(n<40){ HW.built=false; return; }
-
-  /* where the word sits: a screen rectangle, turned into world space */
-  var fx=cam.lx-cam.cx, fy=cam.ly-cam.cy, fz=cam.lz-cam.cz;
-  var fl=Math.sqrt(fx*fx+fy*fy+fz*fz)||1; fx/=fl; fy/=fl; fz/=fl;
-  var rx=-fz, ry=0, rz=fx, rl=Math.sqrt(rx*rx+rz*rz)||1; rx/=rl; rz/=rl;
-  var ux=ry*fz-rz*fy, uy=rz*fx-rx*fz, uz=rx*fy-ry*fx;
-  var depth=fl;
-  var wpp=2*depth*Math.tan(cam.fov*Math.PI/360)/innerHeight;
-  var wordW=innerWidth*(isM?0.80:0.60)*wpp;
-  var wordH=wordW*ch/cw;
-  var dxPx=0, dyPx=innerHeight*(0.5-(isM?0.44:0.465));
-  var ccx=cam.cx+fx*depth+rx*dxPx*wpp+ux*dyPx*wpp;
-  var ccy=cam.cy+fy*depth+ry*dxPx*wpp+uy*dyPx*wpp;
-  var ccz=cam.cz+fz*depth+rz*dxPx*wpp+uz*dyPx*wpp;
-
-  var NPv=VX.NP;
-  var tx=new Float32Array(NPv), ty=new Float32Array(NPv), tz=new Float32Array(NPv);
-  var dot=new Uint8Array(NPv), del=new Float32Array(NPv);
-  var xs=VX.xs();
-  var idx=new Array(NPv); for(var i=0;i<NPv;i++) idx[i]=i;
-  idx.sort(function(a,b){ return xs[a]-xs[b]; });
-  var order=new Array(n); for(var j=0;j<n;j++) order[j]=j;
-  order.sort(function(a,b){ return cand[a*2]-cand[b*2]; });
-  for(var k=0;k<NPv;k++){
-    var pi=order[Math.floor(k*n/NPv)];
-    var u=(cand[pi*2]/cw)-0.5, v=0.5-(cand[pi*2+1]/ch);
-    var wxx=ccx+rx*(u*wordW)+ux*(v*wordH);
-    var wyy=ccy+ry*(u*wordW)+uy*(v*wordH);
-    var wzz=ccz+rz*(u*wordW)+uz*(v*wordH);
-    tx[idx[k]]=wxx; ty[idx[k]]=wyy; tz[idx[k]]=wzz;
-    dot[idx[k]]=candDot[pi];
-    del[idx[k]]=Math.random();
-  }
-  VX.setWord(tx,ty,tz,dot,del);
-  try{
-    var bad=0;
-    for(var q=0;q<NPv;q++){ if(!isFinite(tx[q])||!isFinite(ty[q])||!isFinite(tz[q])) bad++; }
-    window.__hwBad=bad;
-    window.__hwCam={fov:cam.fov,depth:depth,wpp:wpp,cc:[ccx,ccy,ccz],wordW:wordW,wordH:wordH,NPv:NPv,n:n};
-  }catch(e){}
-  HW.built=true;
-  HW.points=n;
-  try{ window.__hwPoints=n; }catch(e){}
-}
-
-
-/* the same idea on the video path: dots of light gather into the word */
-var HW2D={cv:null,ctx:null,dots:null,W:0,H:0};
-function hw2dBuild(){
-  if(HW2D.cv) return true;
-  var cw=560, ch=252;
-  var c=document.createElement('canvas'); c.width=cw; c.height=ch;
-  var g=c.getContext('2d'); if(!g) return false;
-  var FS=170;
-  g.font='800 '+FS+'px "Bricolage Grotesque", system-ui, sans-serif';
-  try{ g.letterSpacing='-'+(0.055*FS).toFixed(1)+'px'; }catch(e){}
-  g.textBaseline='alphabetic';
-  var tw=g.measureText('eddy').width, dotR=FS*0.105, gap=FS*0.055;
-  var total=tw+gap+dotR*2, x0=(cw-total)/2, y0=ch*0.70;
-  g.fillStyle='#fff'; g.fillText('eddy',x0,y0);
-  var dcx=x0+tw+gap+dotR, dcy=y0-dotR*0.55;
-  g.beginPath(); g.arc(dcx,dcy,dotR,0,6.2832); g.fill();
-  var img=g.getImageData(0,0,cw,ch).data;
-  var pts=[];
-  for(var y=0;y<ch;y+=2) for(var x=0;x<cw;x+=2){
-    if(img[(y*cw+x)*4+3]>140){
-      var dd=((x-dcx)*(x-dcx)+(y-dcy)*(y-dcy)<=(dotR+2)*(dotR+2))?1:0;
-      pts.push([x+(Math.random()-0.5)*1.6,y+(Math.random()-0.5)*1.6,dd]);
-    }
-  }
-  if(pts.length<80) return false;
-  var N=innerWidth<520?760:2400, dots=[];
-  for(var i=0;i<N;i++){
-    var q=pts[Math.floor(i*pts.length/N)];
-    var a=Math.random()*6.2832, rr=(0.10+Math.random()*0.30);
-    dots.push({ux:q[0]/cw, uy:q[1]/ch, dot:q[2], del:Math.random(),
-               ax:0.5+Math.cos(a)*rr*0.9, ay:0.44+Math.sin(a)*rr*0.55});
-  }
-  var cv=document.createElement('canvas');
-  cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:0';
-  document.body.appendChild(cv);
-  HW2D.cv=cv; HW2D.ctx=cv.getContext('2d'); HW2D.dots=dots;
-  HW2D.W=innerWidth; HW2D.H=innerHeight;
-  cv.width=Math.round(HW2D.W*Math.min(1.5,devicePixelRatio||1));
-  cv.height=Math.round(HW2D.H*Math.min(1.5,devicePixelRatio||1));
-  HW2D.ctx.setTransform(cv.width/HW2D.W,0,0,cv.height/HW2D.H,0,0);
-  return true;
-}
-function hw2dDraw(p){
-  var o=HW2D; if(!o.cv) return;
-  var __t0=performance.now();
-  var op=Math.min(1,p*5);
-  o.cv.style.opacity=op.toFixed(3);
-  if(op<=0.01) return;
-  var g=o.ctx, W=o.W, H=o.H, dots=o.dots;
-  g.clearRect(0,0,W,H);
-  g.globalCompositeOperation='lighter';
-  var wW=W*(innerWidth<520?0.80:0.62), wH=wW*252/560;
-  var cx=W*0.5, cy=H*0.44;
-  for(var i=0;i<dots.length;i++){
-    var d=dots[i];
-    var e=(p-d.del*0.30)/0.70; if(e<0)e=0; else if(e>1)e=1; e=e*e*(3-2*e);
-    var tx=cx+(d.ux-0.5)*wW, ty=cy+(d.uy-0.5)*wH;
-    var sx=d.ax*W, sy=d.ay*H;
-    var x=sx+(tx-sx)*e, y=sy+(ty-sy)*e;
-    g.fillStyle=d.dot?'rgba(201,255,61,0.98)':'rgba(246,245,241,0.92)';
-    var s2=d.dot?2.6:2.2;
-    g.fillRect(x-s2/2,y-s2/2,s2,s2);
-  }
-  g.globalCompositeOperation='source-over';
-  var __d=performance.now()-__t0;
-  window.__hw2dms=(window.__hw2dms||0)*0.9+__d*0.1;
-}
-
-function heroWordTick(dt,cam){
-  var hT=(HW.charge?1.0:((HW.src==='hold'&&(HW.state==='toWord'||HW.state==='word'))?0.62:0.0));
-  if(hwReduced) hT*=0.35;
-  HW.hA+=(hT-HW.hA)*(hT>HW.hA?Math.min(1,dt*7.0):Math.min(1,dt*3.4));
-  if(hwReduced || !introDone){
-    if(HW.state!=='idle'){ HW.state='idle'; HW.p=0; if(VX) VX.setMorph(0); if(HW2D.cv) hw2dDraw(0); }
-    return;
-  }
-  var now=performance.now();
-  var inHero = scrollY < innerHeight*0.55 && !document.hidden;
-  if(!inHero && HW.state!=='idle'){
-    HW.state='idle'; HW.p=0; if(VX) VX.setMorph(0); if(HW2D.cv) hw2dDraw(0);
-    HW.lastEnd=now; HW.interrupt=false; return;
-  }
-  if(HW.state==='idle'){
-    if(HW.charge && inHero){
-      if(!hwReduced && now-HW.chargeT0>=900 && now-HW.lastEnd>HW.cool){
-        var rdy=false;
-        rdy=hw2dBuild();
-        if(rdy){ HW.state='toWord'; HW.t0=now; HW.scrubHot=false; HW.interrupt=false; HW.src='hold'; }
-      }
-    } else if(inHero && now-HW.lastEnd>HW.cool){
-      var idleFor=now-HW.lastMove;
-      if(HW.scrubHot || idleFor>9000){
-        var ready=false, why='auto';
-        if(HW.scrubHot) why='scrub';
-        ready=hw2dBuild();
-        if(ready){ HW.state='toWord'; HW.t0=now; HW.scrubHot=false; HW.interrupt=false; HW.src=why; }
-      }
-    }
-  } else if(HW.state==='toWord'){
-    if(HW.src==='hold' && !HW.held){ HW.state='toVortex'; HW.t0=now; HW.interrupt=false; }
-    var u=(now-HW.t0)/(HW.morphIn*1000); if(u>1)u=1;
-    HW.p=u*u*(3-2*u);
-    if(u>=1){ HW.state='word'; HW.t0=now; }
-  } else if(HW.state==='word'){
-    HW.p=1;
-    var wdone = HW.interrupt || (HW.src==='hold' ? !HW.held : (now-HW.t0>HW.hold*1000));
-    if(wdone){ HW.state='toVortex'; HW.t0=now; HW.interrupt=false; }
-  } else if(HW.state==='toVortex'){
-    var v=(now-HW.t0)/(HW.morphOut*1000); if(v>1)v=1;
-    HW.p=1-v*v*(3-2*v);
-    if(v>=1){ HW.state='idle'; HW.p=0; HW.lastEnd=now; }
-  }
-  hw2dDraw(HW.p);
-  var wmEl=document.getElementById('wm');
-  if(wmEl){
-    if(HW.p>0.02) wmEl.style.opacity=Math.max(0,1-HW.p*1.55).toFixed(3);
-    else if(wmEl.style.opacity) wmEl.style.opacity='';
-  }
-  window.__hw={state:HW.state,p:HW.p,built:HW.built,points:HW.points||0,path:VX?'3d':'2d',hA:HW.hA,src:HW.src};
-}
-
-addEventListener('pointermove',function(e){
-  var now=performance.now();
-  var dx=e.clientX-hwScrub.x, dy=e.clientY-hwScrub.y;
-  var dtm=Math.max(8,now-hwScrub.t);
-  var d=Math.sqrt(dx*dx+dy*dy), sp=d/dtm*1000;
-  hwScrub.x=e.clientX; hwScrub.y=e.clientY; hwScrub.t=now;
-  HW.lastMove=now;
-  hwScrub.path*=Math.exp(-dtm/380);
-  hwScrub.path+=d*Math.min(2.2,sp/900);
-  if(HW.state==='word'||HW.state==='toWord'){ if(d>18) HW.interrupt=true; }
-  if(HW.state==='idle' && hwScrub.path>1500 && sp>1100 && scrollY<innerHeight*0.55) HW.scrubHot=true;
-},{passive:true});
-/* ---- press and hold: a third way in. it never takes the scroll away:
-   nothing here calls preventDefault on touch, and any drag past 16px
-   hands the gesture back to the page. ---- */
-var hwPress={x:0,y:0,t:0};
-function hwBlocked(el){
-  if(!el||!el.closest) return false;
-  return !!el.closest('a,button,input,textarea,select,label');
-}
-function hwCanCharge(){ return introDone && scrollY<innerHeight*0.55 && HW.state==='idle'; }
-addEventListener('pointerdown',function(e){
-  HW.lastMove=performance.now();
-  if(e.button!==undefined && e.button>0) return;
-  if(hwBlocked(e.target)) return;
-  hwPress.x=e.clientX; hwPress.y=e.clientY; hwPress.t=performance.now();
-  HW.held=true;
-  if(hwCanCharge()){ HW.charge=true; HW.chargeT0=performance.now(); }
-},{passive:true});
-addEventListener('pointermove',function(e){
-  if(!HW.held) return;
-  var d=Math.sqrt((e.clientX-hwPress.x)*(e.clientX-hwPress.x)+(e.clientY-hwPress.y)*(e.clientY-hwPress.y));
-  if(HW.charge && d>16) HW.charge=false;
-},{passive:true});
-function hwRelease(){
-  var was=HW.held;
-  HW.held=false; HW.charge=false;
-  if(was && HW.src==='hold' && (HW.state==='toWord'||HW.state==='word')){
-    HW.state='toVortex'; HW.t0=performance.now(); HW.interrupt=false;
-  }
-}
-['pointerup','pointercancel','blur'].forEach(function(ev){ addEventListener(ev,hwRelease,{passive:true}); });
-addEventListener('contextmenu',function(e){
-  if(e.target && e.target.closest && e.target.closest('#top')) e.preventDefault();
-},{passive:false});
-['wheel','touchmove','keydown'].forEach(function(ev){
-  addEventListener(ev,function(){ HW.lastMove=performance.now(); },{passive:true});
-});
-(function(){
-  var st=document.createElement('style');
-  st.textContent='#top{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}'+
-                 '#wm{transition:opacity .26s linear}';
-  document.head.appendChild(st);
-})();
-
 var FREEZE=false;
 window.__vxFreeze=function(v){ FREEZE=(v!==false); };
 window.__halt=function(){ cancelAnimationFrame(raf); };
@@ -1693,11 +1396,8 @@ function frame(now){
     }
   }
   ptrPow+=(ptrPow2-ptrPow)*Math.min(1,dt*6);
-  ptrPow*=(1-HW.p*0.96);
   window.__ptrOn=ptrPow2; window.__ptrW=[ptrX,ptrY,ptrZ];
   window.__cam={cx:cam.cx,cy:cam.cy,cz:cam.cz,lx:cam.lx,ly:cam.ly,lz:cam.lz,fov:cam.fov};
-
-  heroWordTick(dt,cam);
 
   if(VX && !sceneDead){
     var t0=performance.now();
@@ -1705,7 +1405,7 @@ function frame(now){
     VX.upload();
     var cpuMs=performance.now()-t0;
     window.__cpu=(window.__cpu?window.__cpu*0.9:0)+cpuMs*0.1;
-    var lightAmt=(0.10+energy*0.26)*(introDone?1.0:1.5)*(1.0+0.55*((typeof HW!=='undefined')?HW.hA:0))*(1.0-0.72*((typeof HW!=='undefined')?HW.p:0));
+    var lightAmt=(0.10+energy*0.26)*(introDone?1.0:1.5);
     cam.en=energy; cam.tx=cur.tx; cam.tz=cur.tz;
     VX.draw(cam,flash,lightAmt,expo);
     frameNo++;
