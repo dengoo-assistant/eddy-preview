@@ -984,7 +984,7 @@ function VXfactory(){
         var li2=i%4, uu=Math.random()*2-1, vv=Math.random()*2-1;
         var onEdge=Math.random()<0.62;
         if(onEdge){ if(Math.random()<0.5) uu=(uu<0?-1:1); else vv=(vv<0?-1:1); }
-        var w=S*(0.86-li2*0.09), h=S*(0.54-li2*0.05);
+        var w=S*(1.24-li2*0.13), h=S*(0.78-li2*0.07);
         var px2=uu*w, py2=vv*h, yy=-S*0.72+li2*(S*0.48);
         var ang=-0.30+li2*0.03, ca2=Math.cos(ang), sa2=Math.sin(ang);
         x=px2*ca2-py2*sa2; z=px2*sa2+py2*ca2; y=yy+py2*0.06;
@@ -1002,11 +1002,11 @@ function VXfactory(){
         z=(Math.random()-0.5)*2*tube*1.4;
       } else { /* ring, open at the top, facing the viewer */
         var gap=0.40, th3=gap+Math.random()*(6.2832-gap*2);
-        var rr2=S*0.17, R2=S*0.84, ph2=Math.random()*6.2832;
+        var rr2=S*0.20, R2=S*1.00, ph2=Math.random()*6.2832;
         var rad=R2+Math.cos(ph2)*rr2;
         x=Math.cos(th3)*rad; y=Math.sin(th3)*rad; z=Math.sin(ph2)*rr2*1.3;
       }
-      var SOX=(name==='tree')?(SH_OFFX>0?-0.45:0.45):((name==='ring')?(SH_OFFX>0?-0.62:0.62):0);
+      var SOX=(name==='tree')?(SH_OFFX>0?-0.45:0.45):((name==='ring')?(SH_OFFX>0?0.85:-0.85):((name==='layers')?(SH_OFFX>0?1.50:-1.50):0));
       var SOY=(name==='tree')?0.25:0;
       KTX[i]=x+SH_OFFX+SOX; KTY[i]=CY+y+SOY; KTZ[i]=z;
     }
