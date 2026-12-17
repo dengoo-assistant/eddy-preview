@@ -22,10 +22,11 @@ html[data-stage="0"] #grid .gx{opacity:1;animation:gxsweep 3.4s cubic-bezier(.16
 #hud .n{color:var(--lime);margin-right:8px}
 #hud .track{width:132px;height:1px;background:rgba(244,243,239,.16);margin:9px 0 0 auto;position:relative}
 #hud .fill{position:absolute;inset:0;background:var(--lime);transform-origin:left;transform:scaleX(0);transition:transform .7s cubic-bezier(.16,1,.3,1)}
-#hud .list{margin-top:8px;display:grid;gap:3px;color:rgba(244,243,239,.26)}
-#hud .list span.on{color:rgba(244,243,239,.72)}
-#hud .list span.done{color:rgba(201,255,61,.65)}
-@media(max-width:900px){#hud{padding:12px 18px;font-size:8.5px}#hud .track{width:92px}#hud .list{display:none}}
+#hud .list{margin-top:9px;display:flex;gap:5px;justify-content:flex-end}
+#hud .list span{display:block;width:15px;height:2px;background:rgba(244,243,239,.16);transition:background .4s}
+#hud .list span.on{background:rgba(244,243,239,.55)}
+#hud .list span.done{background:var(--lime)}
+@media(max-width:900px){#hud{padding:12px 18px;font-size:8.5px}#hud .track{width:92px}#hud .list span{width:10px}}
 
 /* skip button ------------------------------------------------ */
 #skip{position:relative;margin:10px 0 0 auto;z-index:74;pointer-events:auto;background:none;border:1px solid rgba(244,243,239,.22);color:rgba(244,243,239,.72);font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;transition:border-color .4s,color .4s,opacity .5s}
