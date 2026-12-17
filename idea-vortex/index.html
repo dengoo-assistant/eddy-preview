@@ -508,8 +508,8 @@ function finishPre(){
   setTimeout(function(){
     pre.classList.add('done'); pRun=false;
     document.body.classList.remove('lock');
-    setTimeout(function(){ pre.style.display='none'; }, 900);
-    boot();
+    sceneEl.classList.add('on');
+    setTimeout(function(){ pre.style.display='none'; boot(); }, 620);
   }, 80);
 }
 Promise.race([
