@@ -852,7 +852,8 @@ function VXfactory(){
 
   /* ---- particles ---- */
   var px=new Float32Array(NP),py=new Float32Array(NP),pz=new Float32Array(NP);
-  var WTX=null,WTY=null,WTZ=null,WDOT=null,WDEL=null,wProg=0;
+  var WTX=null,WTY=null,WTZ=null,WDOT=null,WDEL=null,OBX=null,OBY=null,OBZ=null,wProg=0;
+  function setOrbit(a,b,c){ OBX=a;OBY=b;OBZ=c; }
   function setWord(tx,ty,tz,dot,del){ WTX=tx;WTY=ty;WTZ=tz;WDOT=dot;WDEL=del; }
   function setMorph(p){ wProg=p; }
   var vx=new Float32Array(NP),vy=new Float32Array(NP),vz=new Float32Array(NP);
@@ -925,10 +926,9 @@ function VXfactory(){
       if(wProg>0.0005 && WTX){
         var wm=(wProg-WDEL[i]*0.25)/0.75; if(wm<0)wm=0; else if(wm>1)wm=1;
         wm=wm*wm*(3-2*wm);
-        var wr=(wProg>0.985)?1:(1-Math.exp(-dt*11.0));
-        x+=(WTX[i]-x)*wr*wm; y+=(WTY[i]-y)*wr*wm; z+=(WTZ[i]-z)*wr*wm;
+        x=OBX[i]+(WTX[i]-OBX[i])*wm; y=OBY[i]+(WTY[i]-OBY[i])*wm; z=OBZ[i]+(WTZ[i]-OBZ[i])*wm;
         vx[i]*=0.60; vy[i]*=0.60; vz[i]*=0.60;
-        if(wProg>0.55){
+        if(wProg>0.985){
           x=WTX[i]; y=WTY[i]; z=WTZ[i]; vx[i]=0; vy[i]=0; vz[i]=0;
           h1x[i]=x;h1y[i]=y;h1z[i]=z; h2x[i]=x;h2y[i]=y;h2z[i]=z;
         }
@@ -971,14 +971,14 @@ function VXfactory(){
       var arm=sp*0.5+0.5;
       var a=1.45*AB*af*(0.20+0.16*spd[i])*(0.45+0.85*th2)*ef*tf*rf*(0.14+1.45*arm*arm*arm)*(0.80+0.40*(r0/RMAX));
       if(wProg>0.35){
-        var aW=9.5*AB*(0.85+0.15*spd[i])*(WDOT&&WDOT[i]?1.35:1.0);
+        var aW=12.0*AB*(0.85+0.15*spd[i])*(WDOT&&WDOT[i]?1.35:1.0);
         a=isFinite(aW)?aW:0.9;
       }
       AL[i]=a;
       if(!isFinite(AL[i])) AL[i]=0.9;
       if(wProg>0.001){
         var wpx2=wpx*(1.0-0.985*wProg);
-        WD[i]=wpx2<0.40?0.40:(wpx2>8.5?8.5:wpx2);
+        WD[i]=wpx2<0.46?0.46:(wpx2>8.5?8.5:wpx2);
       } else { WD[i]=wpx<0.9?0.9:(wpx>8.5?8.5:wpx); }
       HZB[i]=a*HZ0[i];
     }
@@ -1113,7 +1113,7 @@ function VXfactory(){
       if(lu[0]<-0.4||lu[0]>1.4||lu[1]<-0.4||lu[1]>1.4){ lu[0]=0.5; lu[1]=0.55; }
       draw(cam,MD,flash,light,expo,lu);
     },
-    NP:NP, setWord:setWord, setMorph:setMorph, xs:function(){return px;},
+    NP:NP, setWord:setWord, setOrbit:setOrbit, setMorph:setMorph, xs:function(){return px;}, ys:function(){return py;}, zs:function(){return pz;},
     probe3:function(){
       try{
         var w=32,h=32,a=new Uint8Array(w*h*4),out=[];
@@ -1329,7 +1329,9 @@ window.pwBuild=function(){
   var NPv=window.__vx.NP;
   var tx=new Float32Array(NPv), ty=new Float32Array(NPv), tz=new Float32Array(NPv);
   var dot=new Uint8Array(NPv), del=new Float32Array(NPv);
-  var xs=window.__vx.xs();
+  var ox=new Float32Array(NPv), oy=new Float32Array(NPv), oz=new Float32Array(NPv);
+  var xs=window.__vx.xs(), ys=window.__vx.ys(), zs=window.__vx.zs();
+  for(var q=0;q<NPv;q++){ ox[q]=xs[q]; oy[q]=ys[q]; oz[q]=zs[q]; }
   var idx=new Array(NPv); for(var i=0;i<NPv;i++) idx[i]=i;
   idx.sort(function(a,b){ return xs[a]-xs[b]; });
   var order=new Array(n); for(var j=0;j<n;j++) order[j]=j;
@@ -1345,6 +1347,7 @@ window.pwBuild=function(){
     del[idx[k]]=Math.random();
   }
   window.__vx.setWord(tx,ty,tz,dot,del);
+  window.__vx.setOrbit(ox,oy,oz);
   PW.built=true; PW.n=n;
   window.__pw={n:n,NP:NPv,wordW:wordW,wordH:wordH};
   return true;
@@ -2054,7 +2057,7 @@ html.vcur-still #vcur i{animation:none}
 #top{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
 #wm{transition:opacity .26s linear}
 #scene canvas{transition:filter .18s linear,transform .18s linear}
-html.hw-charge #scene canvas{filter:saturate(1.30) brightness(1.16) contrast(1.04);transform:scale(1.03)}
+html.hw-charge #scene canvas{filter:saturate(1.22) brightness(1.09) contrast(1.03);transform:scale(1.02)}
 html.hw-word #scene canvas{filter:brightness(0.40) saturate(0.70)}
 </style>
 <script>
@@ -2064,8 +2067,8 @@ html.hw-word #scene canvas{filter:brightness(0.40) saturate(0.70)}
    release: back to the vortex. also a scrub, or ~10s of quiet.
    ================================================================ */
 (function(){
-  var HW={state:'idle',p:0,t0:0,lastEnd:-1e9,cool:7000,lastMove:performance.now(),
-          in:0.85,hold:2.10,out:1.20,interrupt:false,src:'',held:false,charge:false,chargeT0:0,boost:0};
+  var HW={state:'idle',p:0,t0:0,lastEnd:-1e9,cool:0,wasHeld:false,lastMove:performance.now(),
+          in:1.20,hold:2.10,out:3.00,interrupt:false,src:'',held:false,charge:false,chargeT0:0,boost:0};
   var reduced=false;
   try{ reduced=matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
   var cv=document.createElement('canvas'), g=null, dots=null, W=0, H=0, built=false;
@@ -2151,7 +2154,7 @@ html.hw-word #scene canvas{filter:brightness(0.40) saturate(0.70)}
     HW.lastMove=performance.now();
     if(e.button!==undefined && e.button>0) return;
     if(blocked(e.target)) return;
-    HW.held=true; scrub.px0=e.clientX;
+    HW.held=true; HW.charge=true; scrub.px0=e.clientX;
     if(HW.state==='idle'){ HW.charge=true; HW.chargeT0=performance.now(); }
   },{passive:true});
   function release(){
@@ -2169,7 +2172,7 @@ html.hw-word #scene canvas{filter:brightness(0.40) saturate(0.70)}
     var dt=Math.min(0.05,(now-last)/1000); last=now;
     var bt=(HW.charge && HW.held && !reduced)?1:0;
     HW.boost+=(bt-HW.boost)*(bt>HW.boost?Math.min(1,dt*6):Math.min(1,dt*4));
-    window.__boost=HW.boost*0.45;
+    window.__boost=HW.boost*0.30;
     document.documentElement.classList.toggle('hw-charge', HW.boost>0.03);
     document.documentElement.classList.toggle('hw-word', HW.p>0.05);
     if(reduced){ if(HW.state!=='idle'){ HW.state='idle'; HW.p=0; draw(0); if(window.__vx) window.__vx.setMorph(0);} return; }
@@ -2178,28 +2181,28 @@ html.hw-word #scene canvas{filter:brightness(0.40) saturate(0.70)}
     if(!onHero && HW.state!=='idle'){
       HW.state='idle'; HW.p=0; draw(0); if(window.__vx) window.__vx.setMorph(0); HW.lastEnd=now; HW.interrupt=false; HW.charge=false; return;
     }
-    if(HW.state==='idle'){
-      if(HW.charge && HW.held && onHero && now-HW.chargeT0>=900 && now-HW.lastEnd>HW.cool){
-        if((window.pwBuild&&window.pwBuild())||build()){ HW.state='toWord'; HW.t0=now; HW.src='hold'; HW.interrupt=false; HW.charge=false; }
-      } else if(onHero && now-HW.lastEnd>HW.cool){
-        var idleFor=now-HW.lastMove;
-        if(scrub.hot || idleFor>9500){
-          var why=scrub.hot?'scrub':'auto';
-          if((window.pwBuild&&window.pwBuild())||build()){ HW.state='toWord'; HW.t0=now; scrub.hot=false; HW.interrupt=false; HW.src=why; }
-        }
-      }
-    } else if(HW.state==='toWord'){
-      if(HW.src==='hold' && !HW.held){ HW.state='toVortex'; HW.t0=now; }
-      else { var u=(now-HW.t0)/(HW.in*1000); if(u>1)u=1; HW.p=u*u*(3-2*u); if(u>=1){ HW.state='word'; HW.t0=now; } }
+    /* word-first: the page rests on the wordmark; a hold (or a scroll) turns
+       it into the vortex, and the next hold brings the letters back. */
+    if(HW.state==='word' && scrollY>innerHeight*0.25){ HW.state='toVortex'; HW.t0=now; }
+    if(!window.PW || !window.PW.built){
+      if(HW.t0===0 && now-HW.lastEnd>5200){ if(window.pwBuild&&window.pwBuild()){ HW.state='toWord'; HW.t0=now; HW.p=0; } }
+    }
+    if(HW.state==='toWord'){
+      var u=(now-HW.t0)/(HW.in*1000); if(u>1)u=1;
+      HW.p=u*u*(3-2*u);
+      if(u>=1){ HW.state='word'; HW.t0=now; HW.p=1; }
     } else if(HW.state==='word'){
       HW.p=1;
-      var done=HW.interrupt || (HW.src==='hold' ? !HW.held : (now-HW.t0>HW.hold*1000));
-      if(done){ HW.state='toVortex'; HW.t0=now; HW.interrupt=false; }
+      if(HW.held && !HW.wasHeld){ HW.state='toVortex'; HW.t0=now; }
     } else if(HW.state==='toVortex'){
       var v=(now-HW.t0)/(HW.out*1000); if(v>1)v=1;
       HW.p=1-v*v*(3-2*v);
-      if(v>=1){ HW.state='idle'; HW.p=0; if(window.__vx) window.__vx.setMorph(0); HW.lastEnd=now; }
+      if(v>=1){ HW.state='vortex'; HW.t0=now; HW.p=0; }
+    } else if(HW.state==='vortex'){
+      HW.p=0;
+      if(HW.held && !HW.wasHeld){ HW.state='toWord'; HW.t0=now; }
     }
+    HW.wasHeld=HW.held;
     if(window.PW&&window.PW.built&&window.__vx) window.__vx.setMorph(HW.p); else draw(HW.p);
     if(wmEl){ if(HW.p>0.02) wmEl.style.opacity=Math.max(0,1-HW.p*1.55).toFixed(3); else if(wmEl.style.opacity) wmEl.style.opacity=''; }
     window.__hw={state:HW.state,p:HW.p,src:HW.src||'',boost:HW.boost,dots:dots?dots.length:0};
