@@ -533,8 +533,21 @@ html[lang="ar"] .kick,html[lang="ar"] #pre .pnum,html[lang="ar"] button.submit{
     </div>
   </section>
 
+  <section class="sec" id="faq">
+    <div class="head mono"><span><span class="idx">08</span> / أسئلة</span><span>اللي بيتسأل الأول</span></div>
+    <h2 data-a>قبل ما تكتب.</h2>
+    <div class="faqlist" data-a>
+      <div class="fq"><button class="fqq" aria-expanded="false"><span>بتبدأوا إزاي؟</span><i></i></button><div class="fqa"><p>ابعت الفكرة. بنرد في يوم عمل، ومكالمة قصيرة نختبر فيها الفكرة والقيود، وبعدها نطاق وخطة وتواريخ مكتوبة قبل أي شغل.</p></div></div>
+      <div class="fq"><button class="fqq" aria-expanded="false"><span>مين اللي بيشتغل على المشروع؟</span><i></i></button><div class="fqa"><p>فريق واحد سينيور من أول رسمة لآخر إصدار. مفيش تسليم لحَد تاني في النص.</p></div></div>
+      <div class="fq"><button class="fqq" aria-expanded="false"><span>بتعملوا إيه بالظبط؟</span><i></i></button><div class="fqa"><p>منتجات، منصات، والبنية اللي تحتهم.</p></div></div>
+      <div class="fq"><button class="fqq" aria-expanded="false"><span>بتشتغلوا بالعربي؟</span><i></i></button><div class="fqa"><p>عربي وإنجليزي، والاتنين بنفس المستوى.</p></div></div>
+      <div class="fq"><button class="fqq" aria-expanded="false"><span>فين مقركم؟</span><i></i></button><div class="fqa"><p>القاهرة، UTC+2، وبنشتغل مع فرق في أي توقيت.</p></div></div>
+      <div class="fq"><button class="fqq" aria-expanded="false"><span>المشروع بياخد قد إيه؟</span><i></i></button><div class="fqa"><p>بيختلف حسب السطح. بنكتب التواريخ قبل ما نبدأ، وبنلتزم بيها.</p></div></div>
+    </div>
+  </section>
+
   <section class="sec" id="contact">
-    <div class="head mono"><span><span class="idx">08</span> / التواصل</span><span>ابدأ مشروعًا</span></div>
+    <div class="head mono"><span><span class="idx">09</span> / التواصل</span><span>ابدأ مشروعًا</span></div>
     <div class="contact">
       <div>
         <div class="bigmail" data-a>قل لنا ما الذي تبنيه.<br>وسنقول لك كيف سنبنيه.</div>
@@ -570,7 +583,7 @@ html[lang="ar"] .kick,html[lang="ar"] #pre .pnum,html[lang="ar"] button.submit{
   <section class="sec loadsec" id="load">
     <div class="lglow" aria-hidden="true"></div>
     <canvas id="lcv" aria-hidden="true"></canvas>
-    <div class="lhead head mono"><span><span class="idx">09</span> / اللَوَد</span><span>ثابت، تحت الحِمل</span></div>
+    <div class="lhead head mono"><span><span class="idx">10</span> / اللَوَد</span><span>ثابت، تحت الحِمل</span></div>
     <div class="lbody">
       <h2 class="ltwo" data-a><span>التيار يتغيّر.</span><span>الهيكل <em>يصمد.</em></span></h2>
       <p class="llede" data-a>كل نظام نبنيه مرسوم ليبقى على شكله حين يصل الحِمل. العاصفة ليست الخطر. <b>الخطر في هيكل يتحرك معها.</b></p>
@@ -1025,6 +1038,14 @@ function VXfactory(){
         x=ccx+tx2*ax*big+nx2*ay*sml+(Math.random()-0.5)*2*tube;
         y=ccy+ty2*ax*big+ny2*ay*sml+(Math.random()-0.5)*2*tube;
         z=(Math.random()-0.5)*2*tube*1.4;
+      } else if(name==='spiral'){
+        /* one line that keeps turning inward: the question that goes deeper */
+        var spT=2.6, spTh=Math.random()*spT*6.2832, spU=spTh/(spT*6.2832);
+        var spR=(S*(ARP?0.80:1.0))*(0.15+1.18*spU);
+        var spTilt=0.55, spC=Math.cos(spTilt), spS2=Math.sin(spTilt);
+        var spJ=(Math.random()-0.5)*S*0.030;
+        var spX=Math.cos(spTh)*(spR+spJ), spY=Math.sin(spTh)*(spR+spJ);
+        x=spX; y=spY*spC; z=spY*spS2+(Math.random()-0.5)*S*0.045;
       } else if(name==='orbit'){
         /* three strands turning around one centre: a few names, held together */
         var oi=i%3, oR=S*(ARP?0.66:0.80)*(0.58+oi*0.30), oT=(oi-1)*0.55;
@@ -1857,7 +1878,7 @@ requestAnimationFrame(marquee);
 
 /* section state -> vortex staging */
 var secs=[].slice.call(document.querySelectorAll('section.sec'));
-var labels=['الاستوديو','القدرات','الأعمال','طريقة العمل','الأدوات','لماذا eddy','العملاء','التواصل','اللَوَد'];
+var labels=['الاستوديو','القدرات','الأعمال','طريقة العمل','الأدوات','لماذا eddy','العملاء','أسئلة','التواصل','اللَوَد'];
 var hdr=document.getElementById('hdr');
 var secind=document.getElementById('secind');
 var progEl=document.getElementById('prog');
@@ -2767,6 +2788,32 @@ html.hero-in .wm b.dot{opacity:1;transform:none;transition-delay:.42s}
   #clients h2{font-size:clamp(27px,8vw,38px)}
   .ctrack span{font-size:30px}
 }
+
+/* questions : one line that keeps turning inward */
+#faq{padding:104px 40px 0;min-height:96svh}
+#faq h2{font-size:clamp(30px,4.2vw,58px);line-height:1.02;max-width:16ch;margin-top:clamp(24px,5vh,54px)}
+.faqlist{margin-top:clamp(28px,5vh,52px);max-width:min(760px,58vw);border-top:1px solid rgba(244,243,239,.14)}
+.fq{border-bottom:1px solid rgba(244,243,239,.14)}
+.fqq{width:100%;display:flex;align-items:center;justify-content:space-between;gap:24px;background:none;border:0;color:inherit;font:inherit;
+  text-align:start;padding:22px 2px;cursor:pointer;transition:color .3s ease,padding-inline-start .35s cubic-bezier(.16,1,.3,1)}
+.fqq span{font-size:clamp(17px,1.6vw,21px);letter-spacing:-.01em;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.fqq:hover{color:#fff}
+.fqq:hover span{transform:translateX(6px)}
+[dir="rtl"] .fqq:hover span{transform:translateX(-6px)}
+.fqq i{position:relative;width:14px;height:14px;flex:0 0 auto}
+.fqq i::before,.fqq i::after{content:"";position:absolute;background:rgba(201,255,61,.85);transition:transform .45s cubic-bezier(.16,1,.3,1),opacity .3s ease}
+.fqq i::before{left:0;top:6px;width:14px;height:2px}
+.fqq i::after{left:6px;top:0;width:2px;height:14px}
+.fq.open .fqq i::after{transform:rotate(90deg);opacity:0}
+.fq.open .fqq{color:#fff}
+.fqa{overflow:hidden;max-height:0;transition:max-height .55s cubic-bezier(.16,1,.3,1),opacity .4s ease;opacity:0}
+.fq.open .fqa{opacity:1}
+.fqa p{margin:0;padding:0 2px 24px;max-width:56ch;color:rgba(244,243,239,.62);font-size:15.5px;line-height:1.8}
+@media (max-width:900px){
+  #faq{padding:76px 18px 0}
+  .faqlist{max-width:100%}
+  #faq h2{font-size:clamp(27px,8vw,38px)}
+}
 </style>
 <script>
 /* ================================================================
@@ -2786,7 +2833,7 @@ html.hero-in .wm b.dot{opacity:1;transform:none;transition-delay:.42s}
   var loadSec=document.getElementById('load');
 
   /* ---- one shape per section, driven by scroll ---- */
-  var SHAPES=[['studio','cube'],['capabilities','tree'],['work','layers'],['process','chain'],['clients','orbit'],['contact','ring']];
+  var SHAPES=[['studio','cube'],['capabilities','tree'],['work','layers'],['process','chain'],['clients','orbit'],['faq','spiral'],['contact','ring']];
   var shapeEls=SHAPES.map(function(s){ return [document.getElementById(s[0]),s[1]]; });
   var curShape=null, shP=0;
   function shapeTick(dt){
@@ -3056,6 +3103,36 @@ html.hero-in .wm b.dot{opacity:1;transform:none;transition-delay:.42s}
     if(p!==past){ past=p; root.classList.toggle('past-hero',p); }
   }
   requestAnimationFrame(loop);
+})();
+</script>
+
+
+<script>
+(function(){
+  "use strict";
+  var list=document.querySelectorAll('#faq .fq');
+  if(!list.length) return;
+  list.forEach(function(fq){
+    var btn=fq.querySelector('.fqq'), pane=fq.querySelector('.fqa');
+    btn.addEventListener('click',function(){
+      var open=fq.classList.contains('open');
+      list.forEach(function(o){
+        if(o!==fq && o.classList.contains('open')){
+          o.classList.remove('open');
+          o.querySelector('.fqa').style.maxHeight='0px';
+          o.querySelector('.fqq').setAttribute('aria-expanded','false');
+        }
+      });
+      fq.classList.toggle('open',!open);
+      btn.setAttribute('aria-expanded',String(!open));
+      pane.style.maxHeight = open ? '0px' : (pane.scrollHeight+8)+'px';
+    });
+  });
+  addEventListener('resize',function(){
+    list.forEach(function(fq){
+      if(fq.classList.contains('open')){ var p=fq.querySelector('.fqa'); p.style.maxHeight=(p.scrollHeight+8)+'px'; }
+    });
+  },{passive:true});
 })();
 </script>
 
