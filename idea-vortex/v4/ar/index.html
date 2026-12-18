@@ -3033,6 +3033,13 @@ html.foot-in .fwm2 span:nth-child(4){animation-delay:.21s}
 .jline{position:absolute;left:0;bottom:-1px;height:1px;width:100%;background:var(--lime);transform:scaleX(0);transform-origin:left;transition:transform .8s cubic-bezier(.16,1,.3,1)}
 .jrow:hover .jline{transform:scaleX(1)}
 [dir=rtl] .jline{left:auto;right:0;transform-origin:right}
+/* rtl motion directions */
+[dir=rtl] .proj:hover .nm{transform:translateX(-16px)}
+[dir=rtl] .proj .sweep{left:auto;right:0;transform-origin:right}
+[dir=rtl] .proj .mark{right:auto;left:0;transform:translateX(8px)}
+[dir=rtl] .proj:hover .mark{transform:none}
+[dir=rtl] .cap::before{background:linear-gradient(270deg,rgba(201,255,61,.07),transparent)}
+[dir=rtl] .proc .pline,[dir=rtl] .proc .rail0,[dir=rtl] .step .tick{left:auto;right:0}
 @media (max-width:900px){
   .jlist{max-width:100%}
   .jrow{grid-template-columns:40px 1fr;gap:16px}
