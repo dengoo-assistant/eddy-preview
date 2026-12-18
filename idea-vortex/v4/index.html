@@ -497,8 +497,24 @@ header .hmeta{display:flex;align-items:center;gap:0}
     </div>
   </section>
 
+  <section class="sec" id="clients">
+    <div class="head mono"><span><span class="idx">07</span> / clients</span><span>few, and for a long time</span></div>
+    <div class="cbody">
+      <h2 data-a>Three names, and we keep them.</h2>
+      <p class="clede" data-a>We work with a small number of teams for years, not a list of logos. The same people who drew the architecture are the ones who ship it and stay with it after.</p>
+    </div>
+    <div class="cmarq" aria-hidden="true">
+      <div class="ctrack">
+        <span>DTWO</span><i></i><span>Al-Munayyar</span><i></i><span>Hadouta</span><i></i>
+        <span>DTWO</span><i></i><span>Al-Munayyar</span><i></i><span>Hadouta</span><i></i>
+        <span>DTWO</span><i></i><span>Al-Munayyar</span><i></i><span>Hadouta</span><i></i>
+        <span>DTWO</span><i></i><span>Al-Munayyar</span><i></i><span>Hadouta</span><i></i>
+      </div>
+    </div>
+  </section>
+
   <section class="sec" id="contact">
-    <div class="head mono"><span><span class="idx">07</span> / contact</span><span>start a project</span></div>
+    <div class="head mono"><span><span class="idx">08</span> / contact</span><span>start a project</span></div>
     <div class="contact">
       <div>
         <div class="bigmail" data-a>Tell us what you are building.<br>We will tell you how we would build it.</div>
@@ -534,7 +550,7 @@ header .hmeta{display:flex;align-items:center;gap:0}
   <section class="sec loadsec" id="load">
     <div class="lglow" aria-hidden="true"></div>
     <canvas id="lcv" aria-hidden="true"></canvas>
-    <div class="lhead head mono"><span><span class="idx">08</span> / load</span><span>held, under load</span></div>
+    <div class="lhead head mono"><span><span class="idx">09</span> / load</span><span>held, under load</span></div>
     <div class="lbody">
       <h2 class="ltwo" data-a><span>The current turns.</span><span>The structure <em>holds.</em></span></h2>
       <p class="llede" data-a>Every system we build is drawn to keep its shape when the load arrives. The storm is not the risk. <b>A structure that moves with it is.</b></p>
@@ -989,6 +1005,16 @@ function VXfactory(){
         x=ccx+tx2*ax*big+nx2*ay*sml+(Math.random()-0.5)*2*tube;
         y=ccy+ty2*ax*big+ny2*ay*sml+(Math.random()-0.5)*2*tube;
         z=(Math.random()-0.5)*2*tube*1.4;
+      } else if(name==='orbit'){
+        /* three strands turning around one centre: a few names, held together */
+        var oi=i%3, oR=S*(ARP?0.66:0.80)*(0.58+oi*0.30), oT=(oi-1)*0.55;
+        var oth=Math.random()*6.2832, oph=Math.random()*6.2832;
+        var orr=Math.cos(oph)*S*0.030;
+        var olx=(oR+orr)*Math.cos(oth), oly=(oR+orr)*Math.sin(oth);
+        var oct=Math.cos(oT), ost=Math.sin(oT);
+        x=olx;
+        y=oly*oct;
+        z=oly*ost+Math.sin(oph)*S*0.030*1.4;
       } else { /* ring, open at the top, facing the viewer */
         var gap=0.40, th3=gap+Math.random()*(6.2832-gap*2);
         var rr2=S*(ARP?0.158:0.20), R2=S*(ARP?0.79:1.00), ph2=Math.random()*6.2832;
@@ -1809,7 +1835,7 @@ requestAnimationFrame(marquee);
 
 /* section state -> vortex staging */
 var secs=[].slice.call(document.querySelectorAll('section.sec'));
-var labels=['studio','capabilities','work','process','stack','why','contact','load'];
+var labels=['studio','capabilities','work','process','stack','why','clients','contact','load'];
 var hdr=document.getElementById('hdr');
 var secind=document.getElementById('secind');
 var progEl=document.getElementById('prog');
@@ -2698,6 +2724,27 @@ html.hero-in .wm b.dot{opacity:1;transform:none;transition-delay:.42s}
   #hdr{opacity:1;transform:none}
   .wm span,.wm b.dot{opacity:1;transform:none}
 }
+
+/* 05 / clients : three names, held for a long time */
+#clients{padding:104px 40px 0;min-height:80svh;display:flex;flex-direction:column}
+#clients .cbody{max-width:min(700px,58vw);margin-top:clamp(24px,5vh,54px)}
+#clients h2{font-size:clamp(30px,4.2vw,58px);line-height:1.02;max-width:18ch}
+#clients .clede{margin-top:22px;max-width:40ch;color:rgba(244,243,239,.62);font-size:16px;line-height:1.75}
+.cmarq{margin-top:auto;margin-bottom:clamp(36px,7vh,80px);border-top:1px solid rgba(244,243,239,.12);border-bottom:1px solid rgba(244,243,239,.12);overflow:hidden;position:relative;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ctrack{display:flex;direction:ltr;align-items:center;gap:54px;padding:26px 0;white-space:nowrap;width:max-content;animation:cmq 46s linear infinite}
+.ctrack span{font-size:clamp(26px,3.4vw,46px);font-weight:700;letter-spacing:-.02em;color:rgba(244,243,239,.92)}
+.ctrack i{width:6px;height:6px;border-radius:50%;background:#C9FF3D;display:block;flex:0 0 auto;opacity:.9}
+.cmarq:hover .ctrack{animation-play-state:paused}
+@keyframes cmq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+[dir="rtl"] .cmarq{direction:ltr}
+@media (prefers-reduced-motion: reduce){.ctrack{animation:none}}
+@media (max-width:900px){
+  #clients{padding:76px 18px 0}
+  #clients .cbody{max-width:100%}
+  #clients h2{font-size:clamp(27px,8vw,38px)}
+  .ctrack span{font-size:30px}
+}
 </style>
 <script>
 /* ================================================================
@@ -2717,7 +2764,7 @@ html.hero-in .wm b.dot{opacity:1;transform:none;transition-delay:.42s}
   var loadSec=document.getElementById('load');
 
   /* ---- one shape per section, driven by scroll ---- */
-  var SHAPES=[['studio','cube'],['capabilities','tree'],['work','layers'],['process','chain'],['contact','ring']];
+  var SHAPES=[['studio','cube'],['capabilities','tree'],['work','layers'],['process','chain'],['clients','orbit'],['contact','ring']];
   var shapeEls=SHAPES.map(function(s){ return [document.getElementById(s[0]),s[1]]; });
   var curShape=null, shP=0;
   function shapeTick(dt){
