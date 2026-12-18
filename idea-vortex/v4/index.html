@@ -526,8 +526,20 @@ header .hmeta{display:flex;align-items:center;gap:0}
     </div>
   </section>
 
+  <section class="sec" id="numbers">
+    <div class="head mono"><span><span class="idx">09</span> / numbers</span><span>what we can stand behind</span></div>
+    <h2 data-a>We only count what we can stand behind.</h2>
+    <p class="nlede" data-a>No project totals, no invented scale. These are the numbers that describe how we actually work.</p>
+    <div class="nrow2" data-a>
+      <div class="ncell" data-to="3" data-pad="2"><div class="nnum">00</div><div class="nlab mono">long-term clients</div></div>
+      <div class="ncell" data-to="1" data-pad="2"><div class="nnum">00</div><div class="nlab mono">senior team</div></div>
+      <div class="ncell" data-to="2" data-pad="2"><div class="nnum">00</div><div class="nlab mono">languages</div></div>
+      <div class="ncell" data-to="2" data-pad="1" data-prefix="utc+"><div class="nnum">+0</div><div class="nlab mono">hours from utc</div></div>
+    </div>
+  </section>
+
   <section class="sec" id="contact">
-    <div class="head mono"><span><span class="idx">09</span> / contact</span><span>start a project</span></div>
+    <div class="head mono"><span><span class="idx">10</span> / contact</span><span>start a project</span></div>
     <div class="contact">
       <div>
         <div class="bigmail" data-a>Tell us what you are building.<br>We will tell you how we would build it.</div>
@@ -563,7 +575,7 @@ header .hmeta{display:flex;align-items:center;gap:0}
   <section class="sec loadsec" id="load">
     <div class="lglow" aria-hidden="true"></div>
     <canvas id="lcv" aria-hidden="true"></canvas>
-    <div class="lhead head mono"><span><span class="idx">10</span> / load</span><span>held, under load</span></div>
+    <div class="lhead head mono"><span><span class="idx">11</span> / load</span><span>held, under load</span></div>
     <div class="lbody">
       <h2 class="ltwo" data-a><span>The current turns.</span><span>The structure <em>holds.</em></span></h2>
       <p class="llede" data-a>Every system we build is drawn to keep its shape when the load arrives. The storm is not the risk. <b>A structure that moves with it is.</b></p>
@@ -1036,6 +1048,16 @@ function VXfactory(){
         x=ccx+tx2*ax*big+nx2*ay*sml+(Math.random()-0.5)*2*tube;
         y=ccy+ty2*ax*big+ny2*ay*sml+(Math.random()-0.5)*2*tube;
         z=(Math.random()-0.5)*2*tube*1.4;
+      } else if(name==='bars'){
+        /* a measure, not a picture: four columns standing on one baseline */
+        var bi=i%4, bh=[1.00,0.66,0.42,0.24][bi], bw=S*0.085;
+        var bxc=(bi-1.5)*S*0.74;
+        var u=Math.random(), side=Math.random();
+        x=bxc+(Math.random()-0.5)*bw*0.92;
+        if(side<0.34) x=bxc-bw*0.5+(Math.random()-0.5)*S*0.013;
+        else if(side<0.68) x=bxc+bw*0.5+(Math.random()-0.5)*S*0.013;
+        y=-S*1.10+bh*S*2.20*(u>0.94?1:u);
+        z=(Math.random()-0.5)*S*0.05;
       } else if(name==='spiral'){
         /* one line that keeps turning inward: the question that goes deeper */
         var spT=2.6, spTh=Math.random()*spT*6.2832, spU=spTh/(spT*6.2832);
@@ -1874,7 +1896,7 @@ requestAnimationFrame(marquee);
 
 /* section state -> vortex staging */
 var secs=[].slice.call(document.querySelectorAll('section.sec'));
-var labels=['studio','capabilities','work','process','stack','why','clients','questions','contact','load'];
+var labels=['studio','capabilities','work','process','stack','why','clients','questions','numbers','contact','load'];
 var hdr=document.getElementById('hdr');
 var secind=document.getElementById('secind');
 var progEl=document.getElementById('prog');
@@ -2851,6 +2873,25 @@ html.foot-in .fwm2 span:nth-child(4){animation-delay:.21s}
   html.foot-in .fwm2 span{animation:none}
   .fwm2 span,.fwm2 b.dot{transition:none}
 }
+
+/* numbers : we only count what we can stand behind */
+#numbers{padding:104px 40px 0;min-height:92svh;display:flex;flex-direction:column;justify-content:center}
+#numbers h2{font-size:clamp(30px,4.2vw,58px);line-height:1.02;max-width:17ch;margin-top:clamp(24px,5vh,54px)}
+#numbers .nlede{margin-top:20px;max-width:44ch;color:rgba(244,243,239,.6);font-size:15.5px;line-height:1.8}
+.nrow2{display:flex;flex-wrap:wrap;gap:clamp(24px,5vw,72px);margin-top:clamp(34px,7vh,72px);border-top:1px solid rgba(244,243,239,.13);padding-top:clamp(22px,4vh,40px);max-width:min(860px,60vw)}
+.ncell{min-width:120px}
+.nnum{font-size:clamp(44px,6vw,86px);line-height:.9;font-weight:800;letter-spacing:-.04em;color:rgba(244,243,239,.96);font-variant-numeric:tabular-nums}
+.nnum b{color:#C9FF3D;font-weight:800}
+.nlab{margin-top:10px;color:rgba(244,243,239,.52);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.ncell.in .nnum{animation:npop .7s cubic-bezier(.16,1,.3,1) both}
+@keyframes npop{from{opacity:0;transform:translateY(.18em)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.ncell.in .nnum{animation:none}}
+@media (max-width:900px){
+  #numbers{padding:76px 18px 0}
+  #numbers h2{font-size:clamp(27px,8vw,38px)}
+  .nrow2{max-width:100%;gap:26px}
+  .nnum{font-size:44px}
+}
 </style>
 <script>
 /* ================================================================
@@ -2870,7 +2911,7 @@ html.foot-in .fwm2 span:nth-child(4){animation-delay:.21s}
   var loadSec=document.getElementById('load');
 
   /* ---- one shape per section, driven by scroll ---- */
-  var SHAPES=[['studio','cube'],['capabilities','tree'],['work','layers'],['process','chain'],['clients','orbit'],['faq','spiral'],['contact','ring']];
+  var SHAPES=[['studio','cube'],['capabilities','tree'],['work','layers'],['process','chain'],['clients','orbit'],['numbers','bars'],['faq','spiral'],['contact','ring']];
   var shapeEls=SHAPES.map(function(s){ return [document.getElementById(s[0]),s[1]]; });
   var curShape=null, shP=0;
   function shapeTick(dt){
@@ -3225,6 +3266,38 @@ html.foot-in .fwm2 span:nth-child(4){animation-delay:.21s}
       else scrollTo({top:0,behavior:'smooth'});
     });
   });
+})();
+</script>
+
+
+<script>
+(function(){
+  "use strict";
+  var cells=document.querySelectorAll('#numbers .ncell');
+  if(!cells.length) return;
+  var RED=false; try{ RED=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  function run(el){
+    var to=parseInt(el.getAttribute('data-to'),10)||0;
+    var pad=parseInt(el.getAttribute('data-pad'),10)||0;
+    var pre=el.getAttribute('data-prefix')||'';
+    var num=el.querySelector('.nnum');
+    el.classList.add('in');
+    if(RED){ num.textContent=pre+String(to).padStart(pad,'0'); return; }
+    var t0=performance.now(), dur=1100;
+    (function step(n){
+      var p=Math.min(1,(n-t0)/dur), e=1-Math.pow(1-p,3);
+      var v=Math.round(to*e);
+      num.textContent=pre+String(v).padStart(pad,'0');
+      if(p<1) requestAnimationFrame(step);
+      else num.textContent=pre+String(to).padStart(pad,'0');
+    })(t0);
+  }
+  if('IntersectionObserver' in window){
+    var ob=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting && !e.target.dataset.done){ e.target.dataset.done='1'; run(e.target); } });
+    },{threshold:.45});
+    cells.forEach(function(c){ ob.observe(c); });
+  } else cells.forEach(run);
 })();
 </script>
 
