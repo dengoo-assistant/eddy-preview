@@ -3588,11 +3588,11 @@ html.foot-in .fwm2 span:nth-child(4){animation-delay:.21s}
         var li=i%4,u=rnd()*2-1,v=rnd()*2-1;
         var rim=(Math.abs(u)>0.86||Math.abs(v)>0.84);
         if(!rim&&rnd()<0.9){ if(rnd()<0.5) u=(u<0?-1:1)*(0.86+rnd()*0.14); else v=(v<0?-1:1)*(0.84+rnd()*0.16); }
-        var W2=0.98-li*0.10, D2=W2*0.54;
+        var W2=1.16-li*0.10, D2=W2*0.60;
         var px=u*W2*0.5, pz=v*D2*0.5;
         var yaw=(li-1.5)*0.11, cy=Math.cos(yaw), sy=Math.sin(yaw);
         var qx=px*cy+pz*sy, qz=-px*sy+pz*cy;
-        var ta=1.22+li*0.015, ca=Math.cos(ta), sa=Math.sin(ta);
+        var ta=0.34+li*0.02, ca=Math.cos(ta), sa=Math.sin(ta);
         var yy=-0.62+li*0.34;
         out[i*3]=qx+(rnd()-0.5)*0.012;
         out[i*3+1]=yy-qz*sa+(rnd()-0.5)*0.012;
@@ -3642,7 +3642,7 @@ html.foot-in .fwm2 span:nth-child(4){animation-delay:.21s}
       }
     } else if(name==='coil'){
       for(i=0;i<n;i++){
-        var cTurns=2.6,cR=0.56,cTube=0.062,ct=rnd(),ca2=ct*cTurns*6.2832;
+        var cTurns=3.2,cR=0.50,cTube=0.055,ct=rnd(),ca2=ct*cTurns*6.2832;
         var cr=cR*(1-0.06*ct);
         out[i*3]  =Math.cos(ca2)*cr+(rnd()-0.5)*2*cTube;
         out[i*3+1]=-0.78+ct*1.56+(rnd()-0.5)*cTube;
@@ -3667,7 +3667,7 @@ html.foot-in .fwm2 span:nth-child(4){animation-delay:.21s}
     } else if(name==='compare'){
       /* three options measured against one another: three bars, three lengths */
       for(i=0;i<n;i++){
-        var ri=i%3, len=[1.00,0.72,0.46][ri], th=0.26, gap=0.40;
+        var ri=i%3, len=[1.00,0.74,0.48][ri], th=0.30, gap=0.44;
         var yy=(1-ri)*gap-0.28, u=rnd()*2-1, v=rnd()*2-1, r2=rnd();
         if(r2<0.40) v=(v<0?-1:1); else if(r2<0.80) u=(u<0?-1:1);
         out[i*3]=u*len*0.5; out[i*3+1]=yy+v*th*0.5; out[i*3+2]=(rnd()-0.5)*th*0.5;
@@ -3685,8 +3685,8 @@ html.foot-in .fwm2 span:nth-child(4){animation-delay:.21s}
       out=segSample(n,segs5);
     } else { /* ring, open at the top */
       for(i=0;i<n;i++){
-        var gap=0.40,th2=gap+rnd()*(6.2832-gap*2);
-        var rr=0.16,R2=0.72,ph2=rnd()*6.2832,rad2=R2+Math.cos(ph2)*rr;
+        var gap=0.52,th2=gap+rnd()*(6.2832-gap*2);
+        var rr=0.115,R2=0.80,ph2=rnd()*6.2832,rad2=R2+Math.cos(ph2)*rr;
         out[i*3]=Math.cos(th2)*rad2;out[i*3+1]=Math.sin(th2)*rad2;out[i*3+2]=Math.sin(ph2)*rr*1.3;
       }
     }
@@ -3714,8 +3714,10 @@ html.foot-in .fwm2 span:nth-child(4){animation-delay:.21s}
     st._pts=SHAPES[name];
     st._buf=new Float32Array(n*5);
     st._seed=idx*1.31;
-    st._spin=(name==='bars'||name==='compare')?0.10:(name==='honeycomb'?0.22:1);
     st._flat=(name==='bars'||name==='compare');
+    st._spin={cube:1,tree:0.45,layers:0.22,chain:0.22,bars:1,ways:0.45,coil:0.50,spiral:1,orbit:1,ring:0.45,honeycomb:0.30,compare:1}[name]||0.6;
+    st._base={layers:0.30,chain:0.10,coil:0.62,ring:0.15,honeycomb:0.35,tree:0.10,ways:0.05,compare:0,cube:0.55,spiral:0.0,orbit:0.2,bars:0}[name]||0;
+    st._pit={layers:-0.46,honeycomb:-0.10,ring:-0.22,coil:-0.12,compare:0,bars:0}[name]!==undefined?{layers:-0.42,honeycomb:-0.10,ring:-0.22,coil:-0.12,compare:0,bars:0}[name]:-0.20;
     st._vis=false; st._in=false;
     sizeStage(st);
   });
@@ -3734,20 +3736,36 @@ html.foot-in .fwm2 span:nth-child(4){animation-delay:.21s}
 
   function project(st,t){
     var pts=st._pts,buf=st._buf,n=pts.length/3,w=st._w,h=st._h;
-    var spin=st._spin||1, flat=!!st._flat, yaw=flat?(reduce?0:t*0.035):(st._seed+(reduce?0:t*0.16*spin)), pit=flat?0:(-0.20+(reduce?0:0.055*Math.sin(t*0.31+st._seed)));
+    var spin=st._spin||1, flat=!!st._flat;
+    var yaw=flat?(reduce?0:t*0.03):((st._base||0)+(reduce?0:t*0.16*spin));
+    var pit=flat?0:(st._pit!==undefined?st._pit:-0.20)+(reduce?0:0.05*Math.sin(t*0.31+st._seed));
     var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
-    var f=h*1.26, Z0=3.05, cx=w/2, cyv=h*0.49;
+    var f=h*1.30, Z0=3.05, cx=w/2, cyv=h/2;
+    var mnX=1e9,mxX=-1e9,mnY=1e9,mxY=-1e9;
     for(var i=0;i<n;i++){
       var o=i*3;
       var x=pts[o],y=pts[o+1],z=pts[o+2];
       var x1=x*cy+z*sy, z1=-x*sy+z*cy;
       var y1=y*cp-z1*sp, z2=y*sp+z1*cp;
       var d=z2+Z0; if(d<0.55) d=0.55;
-      var s=f/d, o5=i*5;
-      buf[o5]=cx+x1*s; buf[o5+1]=cyv-y1*s;
+      var sc=f/d, o5=i*5;
+      var X=cx+x1*sc, Y=cyv-y1*sc;
+      buf[o5]=X; buf[o5+1]=Y;
       buf[o5+2]=Math.max(0.8,1.75*(Z0/d)*0.95);
       buf[o5+3]=Math.min(1,Math.max(0.22,(Z0/d-0.52)*1.45));
       buf[o5+4]=(i%13===0)?1:0;
+      if(X<mnX)mnX=X; if(X>mxX)mxX=X; if(Y<mnY)mnY=Y; if(Y>mxY)mxY=Y;
+    }
+    /* fit the shape to 78% of the block, dead centre */
+    var bw2=(mxX-mnX)||1, bh2=(mxY-mnY)||1;
+    var fit=Math.min((w*0.78)/bw2,(h*0.78)/bh2);
+    if(!isFinite(fit)||fit<=0) fit=1;
+    var cxs=(mnX+mxX)/2, cys=(mnY+mxY)/2;
+    for(var k2=0;k2<n;k2++){
+      var q=k2*5;
+      buf[q]=w/2+(buf[q]-cxs)*fit;
+      buf[q+1]=h/2+(buf[q+1]-cys)*fit;
+      buf[q+2]=Math.max(0.8,buf[q+2]*fit);
     }
     return n;
   }
