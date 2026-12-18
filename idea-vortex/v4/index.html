@@ -579,12 +579,30 @@ header .hmeta{display:flex;align-items:center;gap:0}
     </div>
   </section>
 
-  <footer>
-    <div class="fwm">eddy</div>
-    <div class="fbot mono">
-      <span>eddy / software company · cairo</span>
-      <span>products · platforms · infrastructure</span>
-      <span id="yr">—</span>
+  <footer id="foot">
+    <div class="fwrap">
+      <div class="fmain">
+        <div class="fcol mono">
+          <span class="flabel">navigate</span>
+          <a href="#studio">studio</a><a href="#capabilities">capabilities</a><a href="#work">work</a><a href="#process">process</a><a href="#clients">clients</a><a href="#faq">questions</a>
+        </div>
+        <div class="fcol mono">
+          <span class="flabel">start</span>
+          <a href="#contact">send a brief</a><a href="#top" class="ftop">back to top</a>
+        </div>
+        <div class="fcol mono">
+          <span class="flabel">studio</span>
+          <span class="fmeta">cairo / working worldwide</span>
+          <span class="fmeta fclock" id="fclock">--:--:--</span>
+          <span class="fmeta">arabic · english</span>
+        </div>
+      </div>
+      <div class="fwm2" id="fwm2" aria-hidden="true"><span>e</span><span>d</span><span>d</span><span>y</span><b class="dot"></b></div>
+      <div class="fbot2 mono">
+        <span>eddy / software company · cairo</span>
+        <span>products · platforms · infrastructure</span>
+        <span id="yr">—</span>
+      </div>
     </div>
   </footer>
 </main>
@@ -2792,6 +2810,47 @@ html.hero-in .wm b.dot{opacity:1;transform:none;transition-delay:.42s}
   .faqlist{max-width:100%}
   #faq h2{font-size:clamp(27px,8vw,38px)}
 }
+
+/* footer : a living sign-off, not a block */
+footer{padding:0;border-top:1px solid rgba(244,243,239,.12);overflow:hidden;position:relative;background:linear-gradient(180deg,rgba(11,11,12,0) 0%,rgba(11,11,12,.62) 14%,rgba(11,11,12,.9) 38%,#0B0B0C 70%)}
+.fwrap{position:relative;padding:64px 40px 0}
+.fmain{display:flex;flex-wrap:wrap;gap:clamp(32px,6vw,90px);justify-content:space-between}
+.fcol{display:flex;flex-direction:column;gap:9px;min-width:150px}
+.flabel{color:rgba(201,255,61,.75);font-size:10px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px}
+.fcol a,.fcol span.fmeta{color:rgba(244,243,239,.72);text-decoration:none;font-size:13.5px;letter-spacing:.02em;
+  width:max-content;position:relative;transition:color .3s ease,transform .35s cubic-bezier(.16,1,.3,1)}
+.fcol a::after{content:"";position:absolute;left:0;bottom:-3px;height:1px;width:0;background:rgba(201,255,61,.9);transition:width .4s cubic-bezier(.16,1,.3,1)}
+.fcol a:hover{color:#fff;transform:translateX(3px)}
+.fcol a:hover::after{width:100%}
+[dir="rtl"] .fcol a::after{left:auto;right:0}
+[dir="rtl"] .fcol a:hover{transform:translateX(-3px)}
+.fclock{color:rgba(244,243,239,.92);font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.fwm2{display:flex;direction:ltr;align-items:flex-end;justify-content:center;gap:0;padding:clamp(20px,5vh,54px) 0 0;
+  font-size:clamp(96px,23vw,330px);line-height:.78;letter-spacing:-.055em;font-weight:800;user-select:none}
+.fwm2 span{display:inline-block;color:transparent;-webkit-text-stroke:1px rgba(244,243,239,.26);
+  transition:color .5s ease,-webkit-text-stroke-color .5s ease,transform .5s cubic-bezier(.16,1,.3,1);will-change:transform}
+.fwm2.near span{color:rgba(244,243,239,.94);-webkit-text-stroke-color:rgba(244,243,239,.0)}
+.fwm2 b.dot{width:.13em;height:.13em;border-radius:50%;background:#C9FF3D;display:inline-block;margin-left:.055em;margin-bottom:.10em;
+  transform:scale(.55);opacity:.55;transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .6s ease,box-shadow .6s ease}
+.fwm2.near b.dot{transform:scale(1);opacity:1;box-shadow:0 0 40px rgba(201,255,61,.55)}
+html.foot-in .fwm2 span{animation:frise .9s cubic-bezier(.16,1,.3,1) both}
+html.foot-in .fwm2 span:nth-child(2){animation-delay:.07s}
+html.foot-in .fwm2 span:nth-child(3){animation-delay:.14s}
+html.foot-in .fwm2 span:nth-child(4){animation-delay:.21s}
+@keyframes frise{from{opacity:0;transform:translateY(.22em) rotate(2deg)}to{opacity:1;transform:none}}
+.fbot2{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:26px 0 26px;margin-top:clamp(16px,3vh,34px);
+  border-top:1px solid rgba(244,243,239,.10);color:rgba(244,243,239,.45);font-size:11px;letter-spacing:.06em}
+.fbot2 a{color:inherit;text-decoration:none;transition:color .3s ease}
+.fbot2 a:hover{color:#C9FF3D}
+@media (max-width:900px){
+  .fwrap{padding:48px 18px 0}
+  .fmain{gap:26px}
+  .fbot2{font-size:10px}
+}
+@media (prefers-reduced-motion: reduce){
+  html.foot-in .fwm2 span{animation:none}
+  .fwm2 span,.fwm2 b.dot{transition:none}
+}
 </style>
 <script>
 /* ================================================================
@@ -3110,6 +3169,62 @@ html.hero-in .wm b.dot{opacity:1;transform:none;transition-delay:.42s}
       if(fq.classList.contains('open')){ var p=fq.querySelector('.fqa'); p.style.maxHeight=(p.scrollHeight+8)+'px'; }
     });
   },{passive:true});
+})();
+</script>
+
+
+<script>
+(function(){
+  "use strict";
+  var foot=document.getElementById('foot'), wm=document.getElementById('fwm2');
+  if(!foot||!wm) return;
+  var spans=[].slice.call(wm.querySelectorAll('span')), near=false, mx=0, my=0;
+  var RED=false; try{ RED=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ document.documentElement.classList.add('foot-in'); } });
+    },{threshold:.35}).observe(wm);
+  } else document.documentElement.classList.add('foot-in');
+
+  /* the mark leans toward the cursor: it is alive, not a stamp */
+  if(!RED){
+    addEventListener('pointermove',function(e){
+      if(!foot.getBoundingClientRect) return;
+      var r=foot.getBoundingClientRect();
+      if(r.top>innerHeight||r.bottom<0){ if(near){ near=false; wm.classList.remove('near'); } return; }
+      var wr=wm.getBoundingClientRect();
+      var cx=wr.left+wr.width/2, cy=wr.top+wr.height/2;
+      var dx=(e.clientX-cx)/Math.max(1,wr.width), dy=(e.clientY-cy)/Math.max(1,wr.height);
+      mx=Math.max(-1,Math.min(1,dx)); my=Math.max(-1,Math.min(1,dy));
+      var d=Math.sqrt(dx*dx+dy*dy);
+      var on=d<0.62;
+      if(on!==near){ near=on; wm.classList.toggle('near',near); }
+      for(var i=0;i<spans.length;i++){
+        var k=(i-1.5)*0.6;
+        var sx=(-mx*10)*(0.5+Math.abs(k)), sy=(-my*8)-Math.abs(mx)*2;
+        spans[i].style.transform='translate('+sx.toFixed(2)+'px,'+sy.toFixed(2)+'px) rotate('+(mx*2.2*(0.4+Math.abs(k))).toFixed(2)+'deg)';
+      }
+    },{passive:true});
+  }
+
+  /* the studio clock, alive */
+  var cl=document.getElementById('fclock');
+  function tick(){
+    if(!cl) return;
+    try{ cl.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})+' '+(document.documentElement.getAttribute('dir')==='rtl'?'القاهرة':'cairo'); }
+    catch(e){ cl.textContent='cairo · utc+2'; }
+  }
+  tick(); setInterval(tick,1000);
+
+  /* back to top rides the same curve as the rest of the page */
+  document.querySelectorAll('.ftop').forEach(function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      if(window.__lenis) window.__lenis.scrollTo(0,{duration:1.3});
+      else scrollTo({top:0,behavior:'smooth'});
+    });
+  });
 })();
 </script>
 
