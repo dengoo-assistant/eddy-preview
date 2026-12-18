@@ -3734,7 +3734,7 @@ html.foot-in .fwm2 span:nth-child(4){animation-delay:.21s}
 
   function project(st,t){
     var pts=st._pts,buf=st._buf,n=pts.length/3,w=st._w,h=st._h;
-    var spin=st._spin||1, yaw=st._seed+(reduce?0:t*0.16*spin), pit=-0.20+(reduce?0:0.055*Math.sin(t*0.31+st._seed));
+    var spin=st._spin||1, flat=!!st._flat, yaw=flat?(reduce?0:t*0.035):(st._seed+(reduce?0:t*0.16*spin)), pit=flat?0:(-0.20+(reduce?0:0.055*Math.sin(t*0.31+st._seed)));
     var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
     var f=h*1.26, Z0=3.05, cx=w/2, cyv=h*0.49;
     for(var i=0;i<n;i++){
